@@ -1,6 +1,6 @@
 import React from 'react';
 import { Platform } from 'react-native';
-import { MaterialIcons } from '@expo/vector-icons';
+import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import { SFSymbol } from 'react-native-sfsymbols';
 
 const ICONS = {
@@ -8,8 +8,8 @@ const ICONS = {
   mentions: { android: 'alternate-email', ios: 'at' },
   discover: { android: 'explore', ios: 'magnifyingglass' },
   places: { android: 'place', ios: 'mappin.and.ellipse' },
-  grid: { android: 'grid-view', ios: 'square.grid.2x2' },
-  list: { android: 'view-agenda', ios: 'rectangle.grid.1x2' },
+  grid: { android: 'view-grid-outline', android_component: MaterialCommunityIcons, ios: 'square.grid.2x2' },
+  list: { android: 'view-agenda-outline', android_component: MaterialCommunityIcons, ios: 'rectangle.grid.1x2' },
   search: { android: 'search', ios: 'magnifyingglass' },
   close: { android: 'close', ios: 'xmark' },
   back: { android: 'arrow-back', ios: 'chevron.left' },
@@ -58,5 +58,6 @@ export default function Icon({ name, size = 24, color }) {
     );
   }
 
-  return <MaterialIcons color={color} name={icon.android} size={size} />;
+  const AndroidIcon = icon.android_component || MaterialIcons;
+  return <AndroidIcon color={color} name={icon.android} size={size} />;
 }

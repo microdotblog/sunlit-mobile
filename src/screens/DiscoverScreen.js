@@ -1,5 +1,5 @@
 import React from 'react';
-import { FlatList, RefreshControl, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useScrollToTop } from '@react-navigation/native';
 import { observer } from 'mobx-react';
 
@@ -10,7 +10,6 @@ import PhotoTile from '../components/PhotoTile';
 import TimelineCard from '../components/TimelineCard';
 import { use_post_list } from '../components/usePostList';
 import UserRow from '../components/UserRow';
-import { AccountButton, HeaderIconButton, use_scroll_to_top_title } from '../navigation/headers';
 import Icon from '../platform/Icon';
 import Auth from '../stores/Auth';
 import Posts from '../stores/Posts';
@@ -20,6 +19,11 @@ import { GRID_GAP, use_theme } from '../theme/theme';
 
 const DISCOVER_KEY = 'discover';
 const SEARCH_DELAY_MS = 300;
+const PHOTO_MODES = [
+  { id: 'grid', label: 'Show as grid' },
+  { id: 'list', label: 'Show as list' },
+];
+const SIGNED_IN_MODES = [...PHOTO_MODES, { id: 'search', label: 'Search people' }];
 
 function DiscoverScreen({ navigation }) {
   const theme = use_theme();
@@ -28,35 +32,34 @@ function DiscoverScreen({ navigation }) {
   const [mode, set_mode] = React.useState('grid');
   const [query, set_query] = React.useState('');
   const is_signed_in = Auth.is_signed_in();
-  const is_searching = mode === 'search';
+  const is_searching = is_signed_in && mode === 'search';
   const list = use_post_list(DISCOVER_KEY);
 
   useScrollToTop(list_ref);
-  use_scroll_to_top_title(navigation, 'Discover', list_ref);
 
   React.useLayoutEffect(() => {
+    function select_mode(next_mode) {
+      if (next_mode === mode) {
+        list_ref.current?.scrollToOffset({ animated: true, offset: 0 });
+      } else {
+        set_mode(next_mode);
+      }
+    }
+
     navigation.setOptions({
-      headerRight: () => (
-        <View style={styles.header_actions}>
-          {is_searching ? null : (
-            <HeaderIconButton
-              icon={mode === 'grid' ? 'list' : 'grid'}
-              label={mode === 'grid' ? 'Show as list' : 'Show as grid'}
-              on_press={() => set_mode(mode === 'grid' ? 'list' : 'grid')}
-            />
-          )}
-          {is_signed_in ? (
-            <HeaderIconButton
-              icon={is_searching ? 'close' : 'search'}
-              label={is_searching ? 'Close search' : 'Search people'}
-              on_press={() => set_mode(is_searching ? 'grid' : 'search')}
-            />
-          ) : null}
-          <AccountButton navigation={navigation} />
-        </View>
+      headerTitleAlign: 'center',
+      headerTitle: () => (
+        <DiscoverModeControl mode={mode} modes={is_signed_in ? SIGNED_IN_MODES : PHOTO_MODES} on_select={select_mode} />
       ),
     });
-  }, [navigation, mode, is_searching, is_signed_in]);
+  }, [navigation, mode, is_signed_in]);
+
+  React.useEffect(() => {
+    if (!is_signed_in) {
+      set_mode(current => current === 'search' ? 'grid' : current);
+      set_query('');
+    }
+  }, [is_signed_in]);
 
   React.useEffect(() => {
     if (!is_searching) {
@@ -135,6 +138,37 @@ function DiscoverScreen({ navigation }) {
   );
 }
 
+function DiscoverModeControl({ modes, mode, on_select }) {
+  const theme = use_theme();
+  const background = theme.is_dark ? theme.colors.surface : theme.colors.canvas;
+
+  return (
+    <View
+      accessibilityRole="tablist"
+      style={[styles.mode_control, { backgroundColor: background, borderColor: theme.colors.line }]}
+    >
+      {modes.map(({ id, label }) => {
+        const is_selected = mode === id;
+
+        return (
+          <Pressable
+            accessibilityLabel={label}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: is_selected }}
+            key={id}
+            onPress={() => on_select(id)}
+            style={styles.segment}
+          >
+            <View style={[styles.indicator, { backgroundColor: is_selected ? theme.colors.line : background }]}>
+              <Icon color={theme.colors.ink} name={id} size={22} />
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 const SearchResults = observer(function SearchResults({ navigation, query, on_change_query }) {
   const theme = use_theme();
   const list = Users.get_list(SEARCH_KEY);
@@ -195,9 +229,23 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
-  header_actions: {
-    alignItems: 'center',
+  mode_control: {
+    borderRadius: 25,
+    borderWidth: 1,
     flexDirection: 'row',
+  },
+  segment: {
+    alignItems: 'center',
+    height: 48,
+    justifyContent: 'center',
+    width: 48,
+  },
+  indicator: {
+    alignItems: 'center',
+    borderRadius: 20,
+    height: 40,
+    justifyContent: 'center',
+    width: 40,
   },
   grid: {
     paddingTop: GRID_GAP,
