@@ -10,7 +10,7 @@ export async function request_json(path, options = {}) {
 
 export async function send_request(
   path,
-  { token = '', method = 'GET', query = null, form = null, json = null, multipart = null, is_json_optional = false } = {},
+  { token = '', method = 'GET', query = null, form = null, json = null, multipart = null, is_json_optional = false, signal } = {},
 ) {
   const url = build_url(path, query);
   const headers = { Accept: 'application/json', 'User-Agent': USER_AGENT };
@@ -31,7 +31,7 @@ export async function send_request(
     body = multipart;
   }
 
-  const response = await fetch(url, { method, headers, body });
+  const response = await fetch(url, { method, headers, body, signal });
   const response_text = await response.text();
 
   if (!response.ok) {

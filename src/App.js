@@ -13,6 +13,7 @@ import PushHandler from './components/PushHandler';
 import ShareIntentHandler from './components/ShareIntentHandler';
 import { linking } from './navigation/linking';
 import RootNavigator from './navigation/RootNavigator';
+import Activity from './stores/Activity';
 import AppStore from './stores/App';
 import { build_navigation_theme, use_theme } from './theme/theme';
 import { update_widgets } from './widget/updateWidgets';
@@ -27,15 +28,19 @@ function App() {
 
   React.useEffect(() => {
     AppStore.start();
+    const stop_reporting = Activity.observe_session();
 
     const subscription = AppState.addEventListener('change', next_state => {
-      if (next_state === 'background') {
+      if (next_state === 'active') {
+        Activity.report();
+      } else if (next_state === 'background') {
         update_widgets();
       }
     });
 
     return () => {
       subscription.remove();
+      stop_reporting();
       AppStore.stop();
     };
   }, []);
