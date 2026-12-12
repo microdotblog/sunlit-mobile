@@ -8,16 +8,23 @@ import Avatar from './Avatar';
 import PhotoCarousel from './PhotoCarousel';
 import { build_post_actions, perform_post_action } from './postActions';
 
-function TimelineCard({ post, width, navigation }) {
+function TimelineCard({ post, width, navigation, on_open_photo }) {
   const theme = use_theme();
   const actions = build_post_actions(post);
+  const card_ref = React.useRef(null);
+  const [is_hidden, set_hidden] = React.useState(false);
 
-  function open_conversation() {
-    navigation.push('Conversation', { id: post.id });
+  function open_conversation(index) {
+    const media = post.media[index];
+    if (on_open_photo && media?.url && !media.video_url) {
+      on_open_photo({ id: post.id, index, url: media.url, card_ref, set_hidden });
+    } else {
+      navigation.push('Conversation', { id: post.id });
+    }
   }
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.colors.canvas }]}>
+    <View ref={card_ref} style={[styles.card, { backgroundColor: theme.colors.canvas, opacity: is_hidden ? 0 : 1 }]}>
       <ContextMenu actions={actions} on_action={action_id => perform_post_action(navigation, post, action_id)}>
         {({ open_menu }) => (
           <PhotoCarousel

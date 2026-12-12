@@ -12,6 +12,7 @@ export default function PostMediaItem({
   width,
   height,
   content_fit = 'cover',
+  on_display,
   on_press,
   on_long_press,
 }) {
@@ -45,12 +46,13 @@ export default function PostMediaItem({
           accessibilityIgnoresInvertColors
           cachePolicy="memory-disk"
           contentFit={content_fit}
+          onDisplay={on_display}
           placeholder={placeholder}
           placeholderContentFit="cover"
           recyclingKey={media.url}
           source={{ uri: media.url }}
           style={StyleSheet.absoluteFill}
-          transition={160}
+          transition={on_display ? 0 : 160}
         />
       ) : null}
       {is_video && !is_playing ? (

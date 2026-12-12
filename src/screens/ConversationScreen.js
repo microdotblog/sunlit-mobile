@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, Sty
 import { useHeaderHeight } from '@react-navigation/elements';
 import { observer } from 'mobx-react';
 import { KeyboardAvoidingView, useKeyboardState } from 'react-native-keyboard-controller';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Avatar from '../components/Avatar';
@@ -16,6 +17,7 @@ import { build_post_actions, perform_post_action } from '../components/postActio
 import { build_reply_text, resolve_recipients } from '../components/replyText';
 import { HeaderIconButton } from '../navigation/headers';
 import { open_link } from '../navigation/links';
+import { use_timeline_transition } from '../navigation/useTimelineTransition';
 import ContextMenu from '../platform/ContextMenu';
 import Icon from '../platform/Icon';
 import AppStore from '../stores/App';
@@ -34,10 +36,10 @@ function ConversationScreen({ navigation, route }) {
     return <MessageState message="This post could not be found." title="Nothing here" />;
   }
 
-  return <Conversation id={id} key={id} navigation={navigation} />;
+  return <Conversation id={id} key={id} navigation={navigation} route={route} />;
 }
 
-const Conversation = observer(function Conversation({ id, navigation }) {
+const Conversation = observer(function Conversation({ id, navigation, route }) {
   const theme = use_theme();
   const header_height = useHeaderHeight();
   const key = conversation_key(id);
@@ -48,6 +50,9 @@ const Conversation = observer(function Conversation({ id, navigation }) {
   const replies = thread.slice(1);
   const is_signed_in = Auth.is_signed_in();
   const can_delete = Posts.can_delete(hero_post);
+  const animate_photo = route.params?.animate_photo === true;
+  const initial_index = hero_post?.id === id && Number.isInteger(route.params.index) ? route.params.index : 0;
+  const transition = use_timeline_transition({ navigation, animate_photo, post: hero_post, initial_index });
 
   React.useLayoutEffect(() => {
     if (!hero_post) {
@@ -82,50 +87,77 @@ const Conversation = observer(function Conversation({ id, navigation }) {
     return <LoadingFooter is_loading={!list?.did_load || list.is_loading} />;
   }
 
+  function details(content) {
+    if (animate_photo) {
+      return <Animated.View style={transition.details_style}>{content}</Animated.View>;
+    } else {
+      return content;
+    }
+  }
+
   return (
-    <KeyboardAvoidingView
-      behavior="padding"
-      keyboardVerticalOffset={header_height}
-      style={[styles.screen, { backgroundColor: theme.colors.canvas }]}
-    >
-      <FlatList
-        ListEmptyComponent={render_empty()}
-        ListHeaderComponent={hero_post ? <ConversationHero navigation={navigation} post={hero_post} /> : null}
-        data={replies}
-        keyExtractor={item => item.id}
-        keyboardShouldPersistTaps="handled"
-        refreshControl={
-          <RefreshControl
-            colors={[theme.colors.accent]}
-            onRefresh={() => Posts.refresh(key)}
-            progressBackgroundColor={theme.colors.canvas}
-            refreshing={Boolean(list?.is_refreshing)}
-          />
-        }
-        renderItem={({ item }) => (
-          <PostRow include_conversation_action={false} navigation={navigation} post={item} />
-        )}
-        style={styles.list}
-      />
-      {is_signed_in && hero_post ? <ReplyBar posts={thread} reply_to_id={id} /> : null}
-    </KeyboardAvoidingView>
+    <View pointerEvents={transition.is_moving ? 'box-only' : 'auto'} ref={transition.viewport_ref} style={styles.screen}>
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.canvas }, transition.canvas_style]} />
+      <KeyboardAvoidingView
+        behavior="padding"
+        keyboardVerticalOffset={header_height}
+        style={styles.screen}
+      >
+        <FlatList
+          ListEmptyComponent={details(render_empty())}
+          ListHeaderComponent={hero_post ? (
+            <ConversationHero
+              initial_index={initial_index}
+              navigation={navigation}
+              post={hero_post}
+              transition={transition}
+            />
+          ) : null}
+          ListHeaderComponentStyle={styles.photo}
+          data={replies}
+          keyExtractor={item => item.id}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            <RefreshControl
+              colors={[theme.colors.accent]}
+              onRefresh={() => Posts.refresh(key)}
+              progressBackgroundColor={theme.colors.canvas}
+              refreshing={Boolean(list?.is_refreshing)}
+            />
+          }
+          renderItem={({ item }) => details(
+            <PostRow include_conversation_action={false} navigation={navigation} post={item} />
+          )}
+          style={styles.list}
+        />
+        {is_signed_in && hero_post ? details(<ReplyBar posts={thread} reply_to_id={id} />) : null}
+      </KeyboardAvoidingView>
+    </View>
   );
 });
 
-const ConversationHero = observer(function ConversationHero({ post, navigation }) {
+const ConversationHero = observer(function ConversationHero({ post, navigation, initial_index, transition }) {
   const theme = use_theme();
   const { width } = useWindowDimensions();
 
   return (
-    <View style={[styles.hero, { borderBottomColor: theme.colors.line }]}>
+    <View>
       {post.has_media() ? (
-        <PhotoCarousel
-          on_press={index => navigation.push('ImageViewer', { id: post.id, index })}
-          post={post}
-          width={width}
-        />
+        <View ref={transition.photo_ref} style={styles.photo}>
+          <Animated.View style={transition.photo_style}>
+            <PhotoCarousel
+              initial_index={initial_index}
+              key={post.id}
+              on_display={transition.on_display}
+              on_page_change={transition.on_page_change}
+              on_press={index => navigation.push('ImageViewer', { id: post.id, index })}
+              post={post}
+              width={width}
+            />
+          </Animated.View>
+        </View>
       ) : null}
-      <View style={styles.hero_body}>
+      <Animated.View style={[styles.hero_body, { borderBottomColor: theme.colors.line }, transition.details_style]}>
         <Pressable
           accessibilityRole="button"
           onPress={() => navigation.push('Profile', { username: post.author.username })}
@@ -145,7 +177,7 @@ const ConversationHero = observer(function ConversationHero({ post, navigation }
         {post.has_text() ? (
           <HtmlText on_link={href => open_link(navigation, href)} paragraphs={post.paragraphs} />
         ) : null}
-      </View>
+      </Animated.View>
     </View>
   );
 });
@@ -284,10 +316,11 @@ const styles = StyleSheet.create({
   list: {
     flex: 1,
   },
-  hero: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
+  photo: {
+    zIndex: 1,
   },
   hero_body: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
     gap: 12,
     padding: 16,
   },

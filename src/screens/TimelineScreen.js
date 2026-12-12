@@ -2,6 +2,7 @@ import React from 'react';
 import { FlatList, RefreshControl, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useScrollToTop } from '@react-navigation/native';
 import { observer } from 'mobx-react';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { LoadingFooter, LoadingState, MessageState } from '../components/ListStates';
 import ComposeButton from '../components/ComposeButton';
@@ -9,6 +10,8 @@ import TimelineCard from '../components/TimelineCard';
 import { use_post_list } from '../components/usePostList';
 import WelcomeView from '../components/WelcomeView';
 import { use_scroll_to_top_title } from '../navigation/headers';
+import { TimelinePhoto } from '../navigation/timelinePhoto';
+import { supports_photo_transition } from '../platform/photoTransition';
 import Auth from '../stores/Auth';
 import Posts from '../stores/Posts';
 import { use_theme } from '../theme/theme';
@@ -19,6 +22,8 @@ function TimelineScreen({ navigation }) {
   const theme = use_theme();
   const { width } = useWindowDimensions();
   const list_ref = React.useRef(null);
+  const timeline_photo = React.useContext(TimelinePhoto);
+  const reduce_motion = useReducedMotion();
   const is_signed_in = Auth.is_signed_in();
   const list = use_post_list(TIMELINE_KEY, { enabled: is_signed_in });
 
@@ -46,8 +51,29 @@ function TimelineScreen({ navigation }) {
     );
   }
 
+  function open_photo(source) {
+    if (!navigation.isFocused() || timeline_photo.current) {
+      return;
+    }
+
+    const { id, index } = source;
+    const animate_photo = !reduce_motion && Boolean(source.card_ref.current);
+    if (animate_photo) {
+      timeline_photo.current = source;
+    }
+
+    navigation.push('Conversation', { id, index, animate_photo });
+  }
+
   function render_item({ item }) {
-    return <TimelineCard navigation={navigation} post={item} width={width} />;
+    return (
+      <TimelineCard
+        navigation={navigation}
+        on_open_photo={supports_photo_transition ? open_photo : undefined}
+        post={item}
+        width={width}
+      />
+    );
   }
 
   function render_footer() {

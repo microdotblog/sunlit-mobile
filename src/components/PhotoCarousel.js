@@ -10,13 +10,18 @@ export function carousel_height(post, width) {
   return Math.min(Math.round(width * post.aspect_ratio), MAX_CARD_PHOTO_HEIGHT);
 }
 
-function PhotoCarousel({ post, width, on_press, on_long_press }) {
-  const [page_index, set_page_index] = React.useState(0);
+function PhotoCarousel({ post, width, on_press, on_long_press, initial_index = 0, on_page_change, on_display }) {
+  const [page_index, set_page_index] = React.useState(initial_index);
   const height = carousel_height(post, width);
   const media = post.media;
   const has_pages = media.length > 1;
 
   const current_index = Math.min(page_index, Math.max(0, media.length - 1));
+
+  function change_page(index) {
+    set_page_index(index);
+    on_page_change?.(index);
+  }
 
   function render_item({ item, index }) {
     return (
@@ -24,6 +29,7 @@ function PhotoCarousel({ post, width, on_press, on_long_press }) {
         blurhash={index === 0 ? post.blurhash : null}
         height={height}
         media={item}
+        on_display={index === initial_index ? on_display : undefined}
         on_long_press={on_long_press}
         on_press={() => on_press(index)}
         width={width}
@@ -36,7 +42,7 @@ function PhotoCarousel({ post, width, on_press, on_long_press }) {
       <MediaPager
         key={width}
         media={media}
-        on_page_change={set_page_index}
+        on_page_change={change_page}
         page_index={current_index}
         render_item={render_item}
         width={width}

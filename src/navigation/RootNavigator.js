@@ -24,11 +24,23 @@ import Auth from '../stores/Auth';
 import { use_theme } from '../theme/theme';
 import { AccountButton, HeaderIconButton } from './headers';
 import TabBar from './TabBar';
+import { TimelinePhoto } from './timelinePhoto';
 
 const SHOW_PLACES_TAB = false;
 
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
+
+function conversation_options({ route }) {
+  const options = { title: 'Conversation' };
+  if (typeof route.params?.animate_photo === 'boolean') {
+    options.animation = 'none';
+    if (route.params.animate_photo) {
+      options.presentation = 'transparentModal';
+    }
+  }
+  return options;
+}
 
 const Home = observer(function Home() {
   const theme = use_theme();
@@ -73,6 +85,16 @@ const Home = observer(function Home() {
 });
 
 function RootNavigator() {
+  const timeline_photo = React.useRef(null);
+
+  return (
+    <TimelinePhoto.Provider value={timeline_photo}>
+      <RootStack />
+    </TimelinePhoto.Provider>
+  );
+}
+
+function RootStack() {
   const theme = use_theme();
 
   return (
@@ -85,7 +107,7 @@ function RootNavigator() {
       }}
     >
       <Stack.Screen component={Home} name="Home" options={{ headerShown: false }} />
-      <Stack.Screen component={ConversationScreen} name="Conversation" options={{ title: 'Conversation' }} />
+      <Stack.Screen component={ConversationScreen} name="Conversation" options={conversation_options} />
       <Stack.Screen component={ProfileScreen} name="Profile" />
       <Stack.Screen component={FollowingScreen} name="Following" options={{ title: 'Following' }} />
       <Stack.Screen component={SettingsScreen} initialParams={{ show_places: SHOW_PLACES_TAB }} name="Settings" />
