@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { observer } from 'mobx-react';
+import Animated, { useSharedValue } from 'react-native-reanimated';
 
 import ContextMenu from '../platform/ContextMenu';
 import { use_theme } from '../theme/theme';
@@ -12,19 +13,19 @@ function TimelineCard({ post, width, navigation, on_open_photo }) {
   const theme = use_theme();
   const actions = build_post_actions(post);
   const card_ref = React.useRef(null);
-  const [is_hidden, set_hidden] = React.useState(false);
+  const card_opacity = useSharedValue(1);
 
   function open_conversation(index) {
     const media = post.media[index];
     if (on_open_photo && media?.url && !media.video_url) {
-      on_open_photo({ id: post.id, index, url: media.url, card_ref, set_hidden });
+      on_open_photo({ id: post.id, index, url: media.url, card_ref, card_opacity });
     } else {
       navigation.push('Conversation', { id: post.id });
     }
   }
 
   return (
-    <View ref={card_ref} style={[styles.card, { backgroundColor: theme.colors.canvas, opacity: is_hidden ? 0 : 1 }]}>
+    <Animated.View ref={card_ref} style={[styles.card, { backgroundColor: theme.colors.canvas, opacity: card_opacity }]}>
       <ContextMenu actions={actions} on_action={action_id => perform_post_action(navigation, post, action_id)}>
         {({ open_menu }) => (
           <PhotoCarousel
@@ -41,7 +42,7 @@ function TimelineCard({ post, width, navigation, on_open_photo }) {
           @{post.author.username}
         </Text>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 

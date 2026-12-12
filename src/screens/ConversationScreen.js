@@ -44,6 +44,7 @@ const Conversation = observer(function Conversation({ id, navigation, route }) {
   const header_height = useHeaderHeight();
   const key = conversation_key(id);
   const list = use_post_list(key, { refresh_on_mount: true });
+  const [is_pulling, set_pulling] = React.useState(false);
   const source_post = Posts.get_post(id);
   const thread = list ? list.posts() : [];
   const hero_post = thread.length > 0 ? thread[0] : source_post;
@@ -75,6 +76,15 @@ const Conversation = observer(function Conversation({ id, navigation, route }) {
     });
   }, [navigation, hero_post, hero_post?.is_bookmark, is_signed_in, can_delete]);
 
+  async function pull_to_refresh() {
+    set_pulling(true);
+    try {
+      await Posts.refresh(key);
+    } finally {
+      set_pulling(false);
+    }
+  }
+
   function render_empty() {
     if (list?.error_message) {
       return <MessageState action_title="Try again" message={list.error_message} on_action={() => Posts.refresh(key)} />;
@@ -84,7 +94,7 @@ const Conversation = observer(function Conversation({ id, navigation, route }) {
       return <MessageState action_title="Try again" message="This post could not be found." on_action={() => Posts.refresh(key)} />;
     }
 
-    return <LoadingFooter is_loading={!list?.did_load || list.is_loading} />;
+    return <LoadingFooter is_loading={!transition.is_moving && !is_pulling && (!list?.did_load || list.is_loading)} />;
   }
 
   function details(content) {
@@ -120,9 +130,9 @@ const Conversation = observer(function Conversation({ id, navigation, route }) {
           refreshControl={
             <RefreshControl
               colors={[theme.colors.accent]}
-              onRefresh={() => Posts.refresh(key)}
+              onRefresh={pull_to_refresh}
               progressBackgroundColor={theme.colors.canvas}
-              refreshing={Boolean(list?.is_refreshing)}
+              refreshing={is_pulling}
             />
           }
           renderItem={({ item }) => details(

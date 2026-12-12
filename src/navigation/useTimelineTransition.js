@@ -1,6 +1,6 @@
 import React from 'react';
 import { usePreventRemove } from '@react-navigation/native';
-import { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Easing, useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { is_single_back, matches_photo, photo_offset, TimelinePhoto } from './timelinePhoto';
@@ -19,6 +19,16 @@ export function use_timeline_transition({ navigation, animate_photo, post, initi
   const progress = useSharedValue(is_moving ? 0 : 1);
   const offset = useSharedValue(null);
   const displayed = React.useRef(false);
+  const card_opacity = source?.card_opacity;
+
+  useAnimatedReaction(
+    () => offset.value !== null && progress.value > 0 && progress.value < 1,
+    (moving_photo, previous) => {
+      if (card_opacity && moving_photo !== previous) {
+        card_opacity.value = moving_photo ? 0 : 1;
+      }
+    },
+  );
 
   React.useLayoutEffect(() => {
     if (!source) {
@@ -39,7 +49,7 @@ export function use_timeline_transition({ navigation, animate_photo, post, initi
 
     return () => {
       clearTimeout(timeout);
-      source.set_hidden(false);
+      source.card_opacity.value = 1;
     };
   }, [source, timeline_photo, progress]);
 
@@ -58,7 +68,6 @@ export function use_timeline_transition({ navigation, animate_photo, post, initi
   function finish_opening() {
     if (phase.current === 'opening') {
       phase.current = 'open';
-      source.set_hidden(false);
       set_moving(false);
     }
   }
@@ -69,12 +78,8 @@ export function use_timeline_transition({ navigation, animate_photo, post, initi
       return;
     }
 
-    const distance = measure_offset();
     phase.current = 'opening';
-    if (distance !== null) {
-      offset.value = distance;
-      source.set_hidden(true);
-    }
+    offset.value = measure_offset();
 
     progress.value = withTiming(1, { duration: DURATION_MS, easing: Easing.linear }, finished => {
       if (finished) {
@@ -96,11 +101,9 @@ export function use_timeline_transition({ navigation, animate_photo, post, initi
     const distance = phase.current === 'opening' ? offset.value : measure_offset();
     phase.current = 'closing';
     set_moving(true);
-    source.set_hidden(distance !== null);
     offset.value = distance;
 
     function finish_closing() {
-      source.set_hidden(false);
       if (navigation.isFocused()) {
         navigation.dispatch(data.action);
       } else {
