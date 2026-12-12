@@ -41,6 +41,19 @@ describe('normalize_post', () => {
     expect(snapshot.is_conversation).toBe(true);
   });
 
+  it('keeps videos with no poster and uses only the first usable nested source', () => {
+    const snapshot = normalize_post({
+      content_html:
+        '<video src="clip.mp4" poster=""><source src="ignored.mp4"></video>' +
+        '<video poster="poster.jpg" alt="Gulls"><source><source src="birds.mp4"><source src="birds.webm"></video>' +
+        '<video poster="unused.jpg"></video><picture><source src="other.jpg"></picture>',
+    });
+
+    expect(snapshot.media).toHaveLength(2);
+    expect(snapshot.media[0]).toMatchObject({ url: '', video_url: 'clip.mp4' });
+    expect(snapshot.media[1]).toMatchObject({ url: 'poster.jpg', video_url: 'birds.mp4', alt: 'Gulls' });
+  });
+
   it('drops items without an id', () => {
     expect(normalize_posts([{ content_html: '<p>Hi</p>' }, DISCOVER_ITEM])).toHaveLength(1);
     expect(normalize_posts(null)).toEqual([]);

@@ -24,13 +24,13 @@ function PhotoTile({ post, size, caption, navigation }) {
       <ContextMenu actions={actions} on_action={action_id => perform_post_action(navigation, post, action_id)}>
         {({ open_menu }) => (
           <Pressable
-            accessibilityLabel={first_media?.alt || `Photo by @${post.author.username}`}
+            accessibilityLabel={first_media?.alt || `${first_media?.video_url ? 'Video' : 'Photo'} by @${post.author.username}`}
             accessibilityRole="imagebutton"
             onLongPress={open_menu}
             onPress={open_conversation}
             style={[styles.tile, { backgroundColor: theme.colors.surface, height: size, width: size }]}
           >
-            {first_media ? (
+            {image_url ? (
               <Image
                 accessibilityIgnoresInvertColors
                 cachePolicy="memory-disk"
@@ -43,8 +43,8 @@ function PhotoTile({ post, size, caption, navigation }) {
               />
             ) : null}
             {first_media?.video_url ? (
-              <View pointerEvents="none" style={styles.video_badge}>
-                <Icon color="#FFFFFF" name="play" size={22} />
+              <View pointerEvents="none" style={image_url ? styles.video_badge : styles.video_placeholder}>
+                <Icon color={image_url ? '#FFFFFF' : theme.colors.ink} name="play" size={image_url ? 22 : 36} />
               </View>
             ) : null}
           </Pressable>
@@ -68,6 +68,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 6,
     top: 6,
+  },
+  video_placeholder: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   caption: {
     fontSize: 13,

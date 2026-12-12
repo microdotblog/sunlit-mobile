@@ -55,6 +55,43 @@ describe('create_external_blogs_store', () => {
     expect(JSON.stringify(storage.save_blogs.mock.calls[0][0])).not.toContain('external-token');
   });
 
+  it('drops a Micropub connection if the session ends while fetching configuration', async () => {
+    const loading = Promise.withResolvers();
+    const config = Promise.withResolvers();
+    const { store, storage } = build_store({
+      fetch_config: () => {
+        loading.resolve();
+        return config.promise;
+      },
+    });
+    const connection = store.discover('me.example');
+    await loading.promise;
+    await store.reset();
+    config.resolve({});
+
+    expect(await connection).toBeNull();
+    expect(store.blogs).toHaveLength(0);
+    expect(storage.save_secret).not.toHaveBeenCalled();
+  });
+
+  it('deletes a pending secret if the session ends while saving it', async () => {
+    const saving = Promise.withResolvers();
+    const saved = Promise.withResolvers();
+    const { store, storage } = build_store();
+    storage.save_secret.mockImplementation(() => {
+      saving.resolve();
+      return saved.promise;
+    });
+    const connection = store.discover('me.example');
+    await saving.promise;
+    await store.reset();
+    saved.resolve();
+
+    expect(await connection).toBeNull();
+    expect(store.blogs).toHaveLength(0);
+    expect(storage.delete_secret).toHaveBeenCalledWith('id-2');
+  });
+
   it('refuses a sign in whose state does not match', async () => {
     const { store } = build_store({ open_auth_session: mock(async () => ({ type: 'success', url: 'sunlit://micropub?code=abc&state=forged' })) });
 

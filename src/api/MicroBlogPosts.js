@@ -50,10 +50,10 @@ export function fetch_user_posts({ token, username }) {
   });
 }
 
-export function fetch_user_photos({ token, username, before_id = null }) {
+export function fetch_user_photos({ token, username, count }) {
   return request_json(`/posts/${encodeURIComponent(username)}/photos`, {
     token,
-    query: { before_id },
+    query: { count },
   });
 }
 

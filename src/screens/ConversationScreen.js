@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { observer } from 'mobx-react';
 import { KeyboardAvoidingView, useKeyboardState } from 'react-native-keyboard-controller';
@@ -34,7 +34,7 @@ function ConversationScreen({ navigation, route }) {
     return <MessageState message="This post could not be found." title="Nothing here" />;
   }
 
-  return <Conversation id={id} navigation={navigation} />;
+  return <Conversation id={id} key={id} navigation={navigation} />;
 }
 
 const Conversation = observer(function Conversation({ id, navigation }) {
@@ -46,6 +46,8 @@ const Conversation = observer(function Conversation({ id, navigation }) {
   const thread = list ? list.posts() : [];
   const hero_post = thread.length > 0 ? thread[0] : source_post;
   const replies = thread.slice(1);
+  const is_signed_in = Auth.is_signed_in();
+  const can_delete = Posts.can_delete(hero_post);
 
   React.useLayoutEffect(() => {
     if (!hero_post) {
@@ -66,22 +68,18 @@ const Conversation = observer(function Conversation({ id, navigation }) {
         </ContextMenu>
       ),
     });
-  }, [navigation, hero_post, hero_post?.is_bookmark]);
-
-  function render_header() {
-    if (!hero_post) {
-      return null;
-    }
-
-    return <ConversationHero navigation={navigation} post={hero_post} />;
-  }
+  }, [navigation, hero_post, hero_post?.is_bookmark, is_signed_in, can_delete]);
 
   function render_empty() {
     if (list?.error_message) {
       return <MessageState action_title="Try again" message={list.error_message} on_action={() => Posts.refresh(key)} />;
     }
 
-    return <LoadingFooter is_loading={!list?.did_load} />;
+    if (!hero_post && list?.did_load && !list.is_loading) {
+      return <MessageState action_title="Try again" message="This post could not be found." on_action={() => Posts.refresh(key)} />;
+    }
+
+    return <LoadingFooter is_loading={!list?.did_load || list.is_loading} />;
   }
 
   return (
@@ -91,8 +89,8 @@ const Conversation = observer(function Conversation({ id, navigation }) {
       style={[styles.screen, { backgroundColor: theme.colors.canvas }]}
     >
       <FlatList
-        ListEmptyComponent={render_empty}
-        ListHeaderComponent={render_header}
+        ListEmptyComponent={render_empty()}
+        ListHeaderComponent={hero_post ? <ConversationHero navigation={navigation} post={hero_post} /> : null}
         data={replies}
         keyExtractor={item => item.id}
         keyboardShouldPersistTaps="handled"
@@ -109,7 +107,7 @@ const Conversation = observer(function Conversation({ id, navigation }) {
         )}
         style={styles.list}
       />
-      {Auth.is_signed_in() && hero_post ? <ReplyBar posts={thread} reply_to_id={id} /> : null}
+      {is_signed_in && hero_post ? <ReplyBar posts={thread} reply_to_id={id} /> : null}
     </KeyboardAvoidingView>
   );
 });
@@ -181,8 +179,10 @@ const ReplyBar = observer(function ReplyBar({ reply_to_id, posts }) {
 
     try {
       await Posts.send_reply(reply_to_id, build_reply_text(selected_recipients, text));
-      ReplyDrafts.clear_draft(reply_to_id);
-      set_text('');
+      if (ReplyDrafts.get_draft(reply_to_id) === text) {
+        ReplyDrafts.clear_draft(reply_to_id);
+        set_text(current => current === text ? '' : current);
+      }
       AppStore.show_toast('Reply sent');
     } catch (error) {
       AppStore.show_toast('Could not send your reply');
@@ -203,7 +203,13 @@ const ReplyBar = observer(function ReplyBar({ reply_to_id, posts }) {
       ]}
     >
       {recipients.length > 0 && (is_keyboard_visible || text) ? (
-        <View style={styles.recipients}>
+        <ScrollView
+          contentContainerStyle={styles.recipients}
+          horizontal
+          keyboardShouldPersistTaps="handled"
+          showsHorizontalScrollIndicator={false}
+          style={styles.recipient_list}
+        >
           {recipients.map(username => {
             const is_selected = selected_recipients.includes(username);
 
@@ -227,7 +233,7 @@ const ReplyBar = observer(function ReplyBar({ reply_to_id, posts }) {
               </Pressable>
             );
           })}
-        </View>
+        </ScrollView>
       ) : null}
       <View style={styles.reply_row}>
         <TextInput
@@ -306,9 +312,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingTop: 8,
   },
+  recipient_list: {
+    flexGrow: 0,
+  },
   recipients: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: 6,
   },
   chip: {
@@ -347,9 +354,9 @@ const styles = StyleSheet.create({
   },
   emoji_button: {
     alignItems: 'center',
+    flex: 1,
     height: 40,
     justifyContent: 'center',
-    width: 36,
   },
   emoji: {
     fontSize: 22,

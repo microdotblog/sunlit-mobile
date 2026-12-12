@@ -1,4 +1,5 @@
 import React from 'react';
+import { Alert } from 'react-native';
 import { useShareIntentContext } from 'expo-share-intent';
 import { observer } from 'mobx-react';
 
@@ -42,25 +43,39 @@ function ShareIntentHandler({ navigation_ref, is_navigation_ready }) {
       try {
         const { assets, text } = await import_share(shareIntent);
 
-        if (is_cancelled) {
+        if (is_cancelled || !Auth.is_signed_in()) {
           return;
         }
 
-        Composer.start(assets);
+        const choice = Composer.has_content() ? await choose_share_action() : 'replace';
 
-        if (text) {
-          Composer.set_text(Composer.sections[0].id, text);
+        if (is_cancelled || !Auth.is_signed_in() || choice === 'keep') {
+          return;
         }
 
-        navigation_ref.navigate('Composer');
+        if (Composer.is_posting) {
+          AppStore.show_toast('Sunlit is still posting. Share again when it’s done.');
+          return;
+        }
+
+        if (choice === 'add') {
+          Composer.add_share(assets, text);
+          if (navigation_ref.getCurrentRoute()?.name === 'AltText') {
+            return;
+          }
+        } else {
+          Composer.start(assets, text);
+        }
+
+        navigation_ref.navigate('Composer', undefined, { pop: true });
       } catch (error) {
         if (!is_cancelled) {
           AppStore.show_toast(error?.message || 'Could not open what you shared');
         }
-      }
-
-      if (!is_cancelled) {
-        resetShareIntent();
+      } finally {
+        if (!is_cancelled) {
+          resetShareIntent();
+        }
       }
     }
 
@@ -72,6 +87,16 @@ function ShareIntentHandler({ navigation_ref, is_navigation_ready }) {
   }, [hasShareIntent, shareIntent, is_ready, is_signed_in]);
 
   return null;
+}
+
+function choose_share_action() {
+  return new Promise(resolve => {
+    Alert.alert('You have an unfinished post', 'Add what you shared to this post or replace it and discard your edits?', [
+      { text: 'Keep editing', style: 'cancel', onPress: () => resolve('keep') },
+      { text: 'Replace', style: 'destructive', onPress: () => resolve('replace') },
+      { text: 'Add to post', onPress: () => resolve('add') },
+    ]);
+  });
 }
 
 export default observer(ShareIntentHandler);

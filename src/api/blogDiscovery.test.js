@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, mock } from 'bun:test';
 
+import app_config from '../../app.json';
 import { discover_blog, normalize_blog_url, parse_link_header, parse_link_tags, parse_rsd } from './blogDiscovery';
 
 const original_fetch = globalThis.fetch;
@@ -74,7 +75,7 @@ describe('discover_blog', () => {
 
     const discovery = await discover_blog('wordpress.org/news');
 
-    expect(globalThis.fetch.mock.calls[0][1].headers['User-Agent']).toMatch(/^Sunlit\/\d+\.\d+\.\d+ \(Android/);
+    expect(globalThis.fetch.mock.calls[0][1].headers['User-Agent']).toBe(`Sunlit/${app_config.expo.version} (Android; https://sunlit.io/)`);
     expect(discovery.edit_uri).toBe('https://wordpress.org/xmlrpc.php?rsd');
   });
 

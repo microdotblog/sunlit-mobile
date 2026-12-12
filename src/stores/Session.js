@@ -40,28 +40,30 @@ const Session = {
 
     Push.discard_device_token();
     await Auth.clear_invalid_session(SESSION_EXPIRED_MESSAGE);
-    reset_stores();
+    await Session.reset_stores();
     update_widgets();
   },
 
   async sign_out() {
     Push.unregister();
     await Auth.sign_out();
-    reset_stores();
+    await Session.reset_stores();
     update_widgets();
   },
-};
 
-function reset_stores() {
-  Composer.reset();
-  Destinations.reset();
-  ExternalBlogs.reset().catch(error => console.error('Could not forget external blogs.', error));
-  Places.reset();
-  PlaceSearch.reset();
-  Posts.reset();
-  Users.reset();
-  ReplyDrafts.reset();
-  Uploads.reset();
-}
+  async reset_stores() {
+    Composer.reset();
+    Places.reset();
+    PlaceSearch.reset();
+    Posts.reset();
+    Users.reset();
+    ReplyDrafts.reset();
+    Uploads.reset();
+    await Promise.all([
+      Destinations.reset(),
+      ExternalBlogs.reset().catch(error => console.error('Could not forget external blogs.', error)),
+    ]);
+  },
+};
 
 export default Session;

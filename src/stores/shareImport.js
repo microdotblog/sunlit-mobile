@@ -1,3 +1,4 @@
+import * as Crypto from 'expo-crypto';
 import { Directory, File, Paths } from 'expo-file-system';
 import { ImageManipulator } from 'expo-image-manipulator';
 
@@ -8,7 +9,7 @@ export async function import_share(share_intent) {
   const files = shared_files_to_assets(share_intent?.files);
 
   if (files.length > 0) {
-    return { assets: await Promise.all(files.map(measure_image)), text: '' };
+    return { assets: await Promise.all(files.map(import_file)), text: '' };
   }
 
   const url = shared_url(share_intent);
@@ -40,14 +41,21 @@ async function import_glass_page(url) {
   return { assets: [await download_image(page.image_url)], text: page.description };
 }
 
+function share_directory() {
+  const directory = new Directory(Paths.cache, 'shared', Crypto.randomUUID());
+  directory.create({ intermediates: true });
+  return directory;
+}
+
+async function import_file(asset) {
+  const source = new File(asset.uri);
+  const file = new File(share_directory(), source.name);
+  await source.copy(file);
+  return measure_image({ ...asset, uri: file.uri });
+}
+
 async function download_image(url) {
-  const directory = new Directory(Paths.cache, 'shared');
-
-  if (!directory.exists) {
-    directory.create();
-  }
-
-  const file = await File.downloadFileAsync(url, directory, { headers: { 'User-Agent': USER_AGENT }, idempotent: true });
+  const file = await File.downloadFileAsync(url, share_directory(), { headers: { 'User-Agent': USER_AGENT } });
 
   try {
     return await measure_image({ kind: 'image', uri: file.uri, width: 0, height: 0, mime: null });

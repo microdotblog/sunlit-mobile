@@ -79,7 +79,7 @@ function TimelineScreen({ navigation }) {
             title="No photos yet"
           />
         }
-        ListFooterComponent={render_footer}
+        ListFooterComponent={render_footer()}
         contentContainerStyle={posts.length === 0 ? styles.empty : null}
         data={posts}
         keyExtractor={item => item.id}

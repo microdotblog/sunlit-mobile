@@ -163,6 +163,31 @@ describe('create_composer_store', () => {
     expect(store.needs_title()).toBe(false);
   });
 
+  it('keeps the caption when replacing the last photo', () => {
+    const { store } = build_store();
+    store.start([photo('a')], 'My walk');
+    const section = store.sections[0];
+    store.remove_media(section.media[0].id);
+
+    expect(store.has_content()).toBe(true);
+    expect(store.can_post()).toBe(false);
+    expect(store.sections[0].text).toBe('My walk');
+    store.add_media(section.id, [photo('b')]);
+    expect(store.can_post()).toBe(true);
+    expect(store.sections[0].text).toBe('My walk');
+  });
+
+  it('adds shared media to the draft and keeps each shared caption with its photo', () => {
+    const { store } = build_store();
+    store.start([photo('a')], 'First');
+    store.add_share([photo('b')], '');
+    store.add_share([photo('c')], 'Second');
+
+    expect(store.sections.map(section => section.text)).toEqual(['First', 'Second']);
+    expect(store.sections[0].media.map(media => media.uri)).toEqual(['file:///a.jpg', 'file:///b.jpg']);
+    expect(store.sections[1].media[0].uri).toBe('file:///c.jpg');
+  });
+
   it('reorders photos within a section', () => {
     const { store } = build_store();
     store.start([photo('a'), photo('b'), photo('c')]);
@@ -171,6 +196,72 @@ describe('create_composer_store', () => {
     store.reorder_media(store.sections[0].id, [third, first, second]);
 
     expect(store.sections[0].media.map(media => media.uri)).toEqual(['file:///c.jpg', 'file:///a.jpg', 'file:///b.jpg']);
+  });
+
+  it('does not post an uploaded photo after canceling while the publisher loads', async () => {
+    const loading = Promise.withResolvers();
+    const config = Promise.withResolvers();
+    const { micropub, store } = build_store({
+      micropub: {
+        fetch_config: () => {
+          loading.resolve();
+          return config.promise;
+        },
+      },
+      destinations: { selected_target: () => ({ key: 'external:mp', kind: 'micropub', blog_id: 'mp' }) },
+      external_blogs: { get_blog: () => ({ id: 'mp', name: 'me.example', kind: 'micropub', micropub_endpoint: 'https://me.example/mp' }) },
+      get_secret: async () => ({ token: 'external-token' }),
+    });
+    store.start([photo('a', { remote_url: 'https://me.example/a.jpg' })]);
+    const posting = store.post();
+    await loading.promise;
+    store.cancel_posting();
+    config.resolve({});
+
+    expect(await posting).toBeNull();
+    expect(micropub.create_post).not.toHaveBeenCalled();
+    expect(store.has_content()).toBe(true);
+  });
+
+  it('does not start an upload when canceled during media preparation', async () => {
+    const preparing = Promise.withResolvers();
+    const file = Promise.withResolvers();
+    const { micropub, store } = build_store({
+      prepare_media: () => {
+        preparing.resolve();
+        return file.promise;
+      },
+    });
+    store.start([photo('a')]);
+    const posting = store.post();
+    await preparing.promise;
+    store.cancel_posting();
+    file.resolve({ name: 'a.jpg' });
+
+    expect(await posting).toBeNull();
+    expect(micropub.upload_media).not.toHaveBeenCalled();
+    expect(micropub.create_post).not.toHaveBeenCalled();
+  });
+
+  it('ignores a late cancel once the publish request has already started', async () => {
+    const publishing = Promise.withResolvers();
+    const published = Promise.withResolvers();
+    const { store } = build_store({
+      micropub: {
+        create_post: () => {
+          publishing.resolve();
+          return published.promise;
+        },
+      },
+    });
+    store.start([photo('a')]);
+    const posting = store.post();
+    await publishing.promise;
+    store.cancel_posting();
+    expect(store.is_publishing()).toBe(true);
+    published.resolve('https://example.com/a');
+    expect(await posting).toBe('https://example.com/a');
+    expect(store.has_content()).toBe(false);
   });
 
   it('ignores a post that was cancelled while uploading', async () => {

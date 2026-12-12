@@ -58,9 +58,18 @@ export function create_composer_store({
       generation: 0,
     }))
     .actions(self => ({
-      start(assets = []) {
+      start(assets = [], text = '') {
         self.generation += 1;
-        applySnapshot(self, { sections: [build_section(assets)] });
+        applySnapshot(self, { sections: [build_section(assets, text)] });
+      },
+
+      add_share(assets, text) {
+        if (text || !self.sections.length) {
+          self.sections.push(build_section(assets, text));
+        } else {
+          const last_section = self.sections[self.sections.length - 1];
+          self.add_media(last_section.id, assets);
+        }
       },
 
       add_media(section_id, assets = []) {
@@ -83,7 +92,7 @@ export function create_composer_store({
 
         section.media.splice(section.media.findIndex(media => media.id === media_id), 1);
 
-        if (section.media.length === 0) {
+        if (section.media.length === 0 && !section.text.trim()) {
           self.sections.remove(section);
         }
       },
@@ -203,6 +212,10 @@ export function create_composer_store({
 
           publisher = yield publishing.for_posts();
 
+          if (!is_current()) {
+            return null;
+          }
+
           if (!publisher) {
             throw new Error('Choose a blog to post to in Settings.');
           }
@@ -215,6 +228,11 @@ export function create_composer_store({
 
           const upload = async media => {
             const file = await prepare_media(media);
+
+            if (!is_current()) {
+              return;
+            }
+
             const result = await publisher.upload(file);
 
             if (!result.url) {
@@ -242,6 +260,10 @@ export function create_composer_store({
             throw new Error('A photo changed while it was uploading. Please try posting again.');
           }
 
+          if (!is_current()) {
+            return null;
+          }
+
           const location = yield publisher.publish(self.post_content());
 
           if (!is_current()) {
@@ -251,6 +273,10 @@ export function create_composer_store({
           self.reset();
           return location || '';
         } catch (error) {
+          if (!is_current()) {
+            return null;
+          }
+
           self.finish_posting(generation, describe_publish_error(error, publisher));
 
           if (is_auth_error(error) && publisher?.is_microblog) {
@@ -262,6 +288,10 @@ export function create_composer_store({
       }),
 
       cancel_posting() {
+        if (self.is_publishing()) {
+          return;
+        }
+
         self.generation += 1;
         self.is_posting = false;
       },
@@ -322,8 +352,8 @@ export function create_composer_store({
     }))
     .create();
 
-  function build_section(assets) {
-    return { id: make_id(), media: assets.map(build_media) };
+  function build_section(assets, text = '') {
+    return { id: make_id(), text, media: assets.map(build_media) };
   }
 
   function build_media(asset) {

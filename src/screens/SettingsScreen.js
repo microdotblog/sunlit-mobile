@@ -14,7 +14,7 @@ import { use_theme } from '../theme/theme';
 const CREDITS_URL = 'https://sunlit.io/';
 const HELP_URL = 'https://help.micro.blog/';
 
-function SettingsScreen({ navigation }) {
+function SettingsScreen({ navigation, route }) {
   const theme = use_theme();
   const version = `${Application.nativeApplicationVersion || ''} (${Application.nativeBuildVersion || ''})`;
   const destination = Destinations.selected_target();
@@ -53,17 +53,21 @@ function SettingsScreen({ navigation }) {
         on_press={() => navigation.navigate('Destinations')}
         value={destination ? destination.name : ''}
       />
-      <SectionLabel title="Check-ins" />
-      <SettingsRow
-        label="Check in to"
-        on_press={() => navigation.navigate('Destinations', { purpose: 'check_ins' })}
-        value={check_in_destination ? check_in_destination.name : ''}
-      />
-      <SettingsRow
-        label="Schedule check-ins"
-        on_press={() => navigation.navigate('CheckInDelay')}
-        value={Places.delay().title}
-      />
+      {route.params?.show_places ? (
+        <>
+          <SectionLabel title="Check-ins" />
+          <SettingsRow
+            label="Check in to"
+            on_press={() => navigation.navigate('Destinations', { purpose: 'check_ins' })}
+            value={check_in_destination ? check_in_destination.name : ''}
+          />
+          <SettingsRow
+            label="Schedule check-ins"
+            on_press={() => navigation.navigate('CheckInDelay')}
+            value={Places.delay().title}
+          />
+        </>
+      ) : null}
       <SectionLabel title="About" />
       <SettingsRow label="Sunlit website" on_press={() => open_in_browser(CREDITS_URL)} />
       <SettingsRow label="Micro.blog help" on_press={() => open_in_browser(HELP_URL)} />
@@ -129,16 +133,21 @@ const styles = StyleSheet.create({
   },
   row: {
     alignItems: 'center',
+    columnGap: 16,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     minHeight: 56,
     paddingHorizontal: 16,
+    paddingVertical: 12,
+    rowGap: 4,
   },
   row_label: {
     fontSize: 16,
   },
   row_value: {
     fontSize: 15,
+    maxWidth: '100%',
   },
 });
 

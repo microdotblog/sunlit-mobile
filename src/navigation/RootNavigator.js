@@ -88,7 +88,7 @@ function RootNavigator() {
       <Stack.Screen component={ConversationScreen} name="Conversation" options={{ title: 'Conversation' }} />
       <Stack.Screen component={ProfileScreen} name="Profile" />
       <Stack.Screen component={FollowingScreen} name="Following" options={{ title: 'Following' }} />
-      <Stack.Screen component={SettingsScreen} name="Settings" />
+      <Stack.Screen component={SettingsScreen} initialParams={{ show_places: SHOW_PLACES_TAB }} name="Settings" />
       <Stack.Screen
         component={ComposerScreen}
         name="Composer"

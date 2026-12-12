@@ -1,8 +1,9 @@
 import React from 'react';
-import { FlatList, Pressable, StatusBar, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StatusBar, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { observer } from 'mobx-react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import MediaPager from '../components/MediaPager';
 import PostMediaItem from '../components/PostMediaItem';
 import { perform_post_action } from '../components/postActions';
 import ZoomablePage from '../components/ZoomablePage';
@@ -19,13 +20,18 @@ function ImageViewerScreen({ navigation, route }) {
   const [is_overlay_visible, set_is_overlay_visible] = React.useState(true);
   const [is_zoomed, set_is_zoomed] = React.useState(false);
 
+  React.useEffect(() => {
+    set_is_zoomed(false);
+  }, [width]);
+
   if (!post) {
     return <View style={styles.screen} />;
   }
 
   const media = post.media;
-  const current_media = media[page_index] || null;
-  const page_label = media.length > 1 ? `${page_index + 1} of ${media.length}` : '';
+  const current_index = Math.min(page_index, Math.max(0, media.length - 1));
+  const current_media = media[current_index] || null;
+  const page_label = media.length > 1 ? `${current_index + 1} of ${media.length}` : '';
 
   function close() {
     navigation.goBack();
@@ -46,17 +52,9 @@ function ImageViewerScreen({ navigation, route }) {
     }
   }
 
-  function handle_scroll_end(event) {
-    set_page_index(Math.round(event.nativeEvent.contentOffset.x / width));
-  }
-
   function render_page({ item }) {
     if (item.video_url) {
-      return (
-        <View style={[styles.video_page, { height, width }]}>
-          <PostMediaItem content_fit="contain" height={width} media={item} on_press={toggle_overlay} width={width} />
-        </View>
-      );
+      return <PostMediaItem content_fit="contain" height={height} media={item} on_press={toggle_overlay} width={width} />;
     }
 
     return (
@@ -74,17 +72,14 @@ function ImageViewerScreen({ navigation, route }) {
   return (
     <View style={styles.screen}>
       <StatusBar hidden={!is_overlay_visible} />
-      <FlatList
-        data={media}
-        getItemLayout={(_, item_index) => ({ index: item_index, length: width, offset: width * item_index })}
-        horizontal
-        initialScrollIndex={Math.min(initial_index, Math.max(media.length - 1, 0))}
-        keyExtractor={(item, item_index) => `${item_index}:${item.url}`}
-        onMomentumScrollEnd={handle_scroll_end}
-        pagingEnabled
-        renderItem={render_page}
-        scrollEnabled={!is_zoomed && media.length > 1}
-        showsHorizontalScrollIndicator={false}
+      <MediaPager
+        is_zoomed={is_zoomed}
+        key={width}
+        media={media}
+        on_page_change={set_page_index}
+        page_index={current_index}
+        render_item={render_page}
+        width={width}
       />
       {is_overlay_visible ? (
         <>
@@ -142,9 +137,6 @@ const styles = StyleSheet.create({
   screen: {
     backgroundColor: '#000000',
     flex: 1,
-  },
-  video_page: {
-    justifyContent: 'center',
   },
   top_bar: {
     alignItems: 'center',

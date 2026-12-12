@@ -85,7 +85,7 @@ export function normalize_post(item = {}) {
       avatar: `${author?.avatar || ''}`,
       url: `${author?.url || ''}`,
     },
-    media: media.filter(item => item.url),
+    media: media.filter(item => item.url || item.video_url),
     paragraphs,
     aspect_ratio: resolve_aspect_ratio(media, default_photo),
     blurhash: `${default_photo?.blurhash || ''}`.trim() || null,

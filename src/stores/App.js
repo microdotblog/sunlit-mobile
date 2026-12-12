@@ -38,7 +38,7 @@ const AppStore = types
         yield Auth.hydrate();
 
         if (!Auth.is_signed_in()) {
-          ReplyDrafts.reset();
+          yield Session.reset_stores();
         }
       } finally {
         self.is_hydrating = false;

@@ -26,7 +26,7 @@ export function build_post_actions(post, { include_conversation = true } = {}) {
   actions.push({ id: 'copy_link', title: 'Copy link' });
   actions.push({ id: 'open_in_browser', title: 'Open in browser' });
 
-  if (post.is_deletable) {
+  if (Posts.can_delete(post)) {
     actions.push({ destructive: true, id: 'delete', title: 'Delete' });
   }
 
@@ -60,7 +60,11 @@ function confirm_delete(post, on_deleted) {
         try {
           await Destinations.load();
           const destination = Destinations.selected();
-          await Posts.delete_post(id, destination ? destination.uid : null);
+          const did_delete = await Posts.delete_post(id, destination ? destination.uid : null);
+          if (!did_delete) {
+            return;
+          }
+
           AppStore.show_toast('Post deleted');
 
           if (on_deleted) {

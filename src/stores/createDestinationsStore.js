@@ -98,7 +98,7 @@ export function create_destinations_store({ api, get_token, storage, external_bl
         self.generation += 1;
         self.loading = null;
         applySnapshot(self, {});
-        storage.save({ destination_uid: null, check_in_uid: null }).catch(error => {
+        return storage.save({ destination_uid: null, check_in_uid: null }).catch(error => {
           console.error('Could not clear the publishing blog.', error);
         });
       },

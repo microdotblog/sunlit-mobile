@@ -1,23 +1,22 @@
 import React from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { observer } from 'mobx-react';
 
 import { MAX_CARD_PHOTO_HEIGHT } from '../theme/theme';
+import MediaPager from './MediaPager';
 import PostMediaItem from './PostMediaItem';
 
 export function carousel_height(post, width) {
   return Math.min(Math.round(width * post.aspect_ratio), MAX_CARD_PHOTO_HEIGHT);
 }
 
-export default function PhotoCarousel({ post, width, on_press, on_long_press }) {
+function PhotoCarousel({ post, width, on_press, on_long_press }) {
   const [page_index, set_page_index] = React.useState(0);
   const height = carousel_height(post, width);
   const media = post.media;
   const has_pages = media.length > 1;
 
-  function handle_scroll_end(event) {
-    const offset = event.nativeEvent.contentOffset.x;
-    set_page_index(Math.round(offset / width));
-  }
+  const current_index = Math.min(page_index, Math.max(0, media.length - 1));
 
   function render_item({ item, index }) {
     return (
@@ -34,18 +33,15 @@ export default function PhotoCarousel({ post, width, on_press, on_long_press }) 
 
   return (
     <View style={{ height, width }}>
-      <FlatList
-        data={media}
-        getItemLayout={(_, index) => ({ index, length: width, offset: width * index })}
-        horizontal
-        keyExtractor={(item, index) => `${index}:${item.url}`}
-        onMomentumScrollEnd={handle_scroll_end}
-        pagingEnabled
-        renderItem={render_item}
-        scrollEnabled={has_pages}
-        showsHorizontalScrollIndicator={false}
+      <MediaPager
+        key={width}
+        media={media}
+        on_page_change={set_page_index}
+        page_index={current_index}
+        render_item={render_item}
+        width={width}
       />
-      {has_pages ? <PageDots count={media.length} index={page_index} /> : null}
+      {has_pages ? <PageDots count={media.length} index={current_index} /> : null}
     </View>
   );
 }
@@ -87,3 +83,5 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
 });
+
+export default observer(PhotoCarousel);

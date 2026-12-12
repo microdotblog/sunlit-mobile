@@ -19,6 +19,7 @@ export default function PostMediaItem({
   const [is_playing, set_is_playing] = React.useState(false);
   const is_video = Boolean(media.video_url);
   const placeholder = resolve_placeholder(blurhash);
+  const background_color = content_fit === 'contain' || !media.url ? '#000000' : theme.colors.surface;
 
   function handle_press() {
     if (is_video && !is_playing) {
@@ -30,16 +31,16 @@ export default function PostMediaItem({
 
   return (
     <Pressable
-      accessibilityLabel={media.alt || undefined}
+      accessibilityLabel={media.alt || (is_video ? 'Play video' : undefined)}
       accessibilityRole="imagebutton"
       delayLongPress={350}
       onLongPress={on_long_press}
       onPress={handle_press}
-      style={[styles.frame, { backgroundColor: theme.colors.surface, height, width }]}
+      style={[styles.frame, { backgroundColor: background_color, height, width }]}
     >
       {is_video && is_playing ? (
-        <InlineVideo uri={media.video_url} />
-      ) : (
+        <InlineVideo content_fit={content_fit} uri={media.video_url} />
+      ) : media.url ? (
         <Image
           accessibilityIgnoresInvertColors
           cachePolicy="memory-disk"
@@ -51,7 +52,7 @@ export default function PostMediaItem({
           style={StyleSheet.absoluteFill}
           transition={160}
         />
-      )}
+      ) : null}
       {is_video && !is_playing ? (
         <View pointerEvents="none" style={styles.play_badge}>
           <Icon color="#FFFFFF" name="play" size={56} />
@@ -61,7 +62,7 @@ export default function PostMediaItem({
   );
 }
 
-function InlineVideo({ uri }) {
+function InlineVideo({ uri, content_fit }) {
   const player = useVideoPlayer(uri, video_player => {
     video_player.loop = true;
     video_player.play();
@@ -69,7 +70,7 @@ function InlineVideo({ uri }) {
 
   return (
     <VideoView
-      contentFit="cover"
+      contentFit={content_fit}
       nativeControls={false}
       player={player}
       style={StyleSheet.absoluteFill}

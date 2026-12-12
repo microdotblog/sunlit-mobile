@@ -7,6 +7,7 @@ import { notify_session_expired } from './sessionEvents';
 const Posts = create_posts_store({
   api: { ...MicroBlogPosts, delete_post },
   get_token: () => Auth.get_token(),
+  get_username: () => Auth.profile_username,
   on_auth_error: notify_session_expired,
 });
 

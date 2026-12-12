@@ -1,7 +1,7 @@
 import { Parser } from 'htmlparser2';
 
 const EMOJI_IMAGE_PATTERN = '/images/core/emoji';
-const MINI_THUMBNAIL_PREFIX = 'https://micro.blog/photos/50/';
+const THUMBNAIL_PREFIX = /^https:\/\/(?:cdn\.)?micro\.blog\/photos\/(?:50|200)\//i;
 const BLOCK_TAGS = new Set([
   'p', 'div', 'blockquote', 'li', 'ul', 'ol', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'figure', 'figcaption', 'pre',
 ]);
@@ -17,6 +17,7 @@ export function parse_post_html(html = '') {
   let bold_depth = 0;
   let italic_depth = 0;
   let skipped_depth = 0;
+  let pending_video = null;
 
   function flush_paragraph() {
     const spans = trim_spans(current_spans);
@@ -58,7 +59,10 @@ export function parse_post_html(html = '') {
         } else if (name === 'img') {
           handle_image(attributes);
         } else if (name === 'video') {
-          handle_video(attributes);
+          pending_video = attributes;
+          handle_video(attributes.src);
+        } else if (name === 'source' && pending_video) {
+          handle_video(attributes.src);
         } else if (name === 'br') {
           flush_paragraph();
         } else if (name === 'a') {
@@ -85,6 +89,8 @@ export function parse_post_html(html = '') {
           skipped_depth = Math.max(skipped_depth - 1, 0);
         } else if (name === 'a') {
           link_stack.pop();
+        } else if (name === 'video') {
+          pending_video = null;
         } else if (BLOCK_TAGS.has(name)) {
           flush_paragraph();
         }
@@ -114,7 +120,7 @@ export function parse_post_html(html = '') {
     }
 
     media.push({
-      url: expand_mini_thumbnail(source),
+      url: expand_thumbnail(source),
       video_url: null,
       alt: `${attributes.alt || ''}`.trim(),
       width: parse_dimension(attributes.width),
@@ -122,13 +128,15 @@ export function parse_post_html(html = '') {
     });
   }
 
-  function handle_video(attributes) {
-    const source = `${attributes.src || ''}`.trim();
+  function handle_video(src) {
+    const source = `${src || ''}`.trim();
 
     if (!source) {
       return;
     }
 
+    const attributes = pending_video;
+    pending_video = null;
     media.push({
       url: `${attributes.poster || ''}`.trim(),
       video_url: source,
@@ -174,17 +182,21 @@ export function paragraphs_to_plain_text(paragraphs = []) {
     .join('\n\n');
 }
 
-function expand_mini_thumbnail(source) {
-  if (!source.startsWith(MINI_THUMBNAIL_PREFIX)) {
+function expand_thumbnail(source) {
+  const original = source.replace(THUMBNAIL_PREFIX, '');
+  if (original === source) {
     return source;
   }
 
-  const original = source.slice(MINI_THUMBNAIL_PREFIX.length);
+  if (/^https?:\/\//i.test(original)) {
+    return original;
+  }
 
   try {
-    return decodeURIComponent(original);
+    const decoded = decodeURIComponent(original);
+    return /^https?:\/\//i.test(decoded) ? decoded : source;
   } catch (error) {
-    return original;
+    return source;
   }
 }
 

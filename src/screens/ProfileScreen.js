@@ -69,6 +69,14 @@ function ProfileScreen({ navigation, route }) {
       return <LoadingFooter is_loading />;
     }
 
+    if (list.error_message) {
+      return <MessageState action_title="Try again" message={list.error_message} on_action={() => Posts.refresh(key)} />;
+    }
+
+    if (list.more_error_message) {
+      return <MessageState action_title="Try again" message={list.more_error_message} on_action={() => Posts.load_more(key)} />;
+    }
+
     if (posts.length === 0) {
       return <MessageState message="No photos yet." />;
     }
@@ -78,14 +86,14 @@ function ProfileScreen({ navigation, route }) {
 
   return (
     <FlatList
-      ListFooterComponent={render_footer}
+      ListFooterComponent={render_footer()}
       ListHeaderComponent={<ProfileHeader is_you={is_you} navigation={navigation} user={user} />}
       columnWrapperStyle={styles.grid_row}
       data={posts}
       key={`grid-${columns}`}
       keyExtractor={item => item.id}
       numColumns={columns}
-      onEndReached={() => Posts.load_more(key)}
+      onEndReached={list?.error_message || list?.more_error_message ? undefined : () => Posts.load_more(key)}
       onEndReachedThreshold={1.5}
       refreshControl={
         <RefreshControl

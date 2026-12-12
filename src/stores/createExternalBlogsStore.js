@@ -121,6 +121,11 @@ export function create_external_blogs_store({
         }
 
         const config = yield fetch_config({ token, endpoint: discovery.micropub }).catch(() => null);
+
+        if (generation !== self.generation) {
+          return null;
+        }
+
         const blog = {
           id: make_id(),
           name: discovery.name,
@@ -130,8 +135,7 @@ export function create_external_blogs_store({
           media_endpoint: `${config?.['media-endpoint'] || ''}`.trim() || null,
         };
 
-        yield self.save_blog(blog, { token });
-        return blog.id;
+        return yield self.save_blog(blog, { token }, generation);
       }),
 
       connect_xmlrpc: flow(function* (username, password) {
@@ -171,9 +175,11 @@ export function create_external_blogs_store({
             is_wordpress: rsd.endpoint.includes('/xmlrpc.php'),
           };
 
-          yield self.save_blog(blog, { password });
-          self.pending_discovery = null;
-          return blog.id;
+          const blog_id = yield self.save_blog(blog, { password }, generation);
+          if (blog_id) {
+            self.pending_discovery = null;
+          }
+          return blog_id;
         } catch (error) {
           self.fail(error, generation);
           return null;
@@ -182,10 +188,17 @@ export function create_external_blogs_store({
         }
       }),
 
-      save_blog: flow(function* (blog, secret) {
+      save_blog: flow(function* (blog, secret, generation) {
         yield storage.save_secret(blog.id, secret);
+
+        if (generation !== self.generation) {
+          yield storage.delete_secret(blog.id);
+          return null;
+        }
+
         self.blogs.push(blog);
         yield storage.save_blogs(self.blogs.toJSON());
+        return generation === self.generation ? blog.id : null;
       }),
 
       remove_blog: flow(function* (blog_id) {
@@ -207,8 +220,7 @@ export function create_external_blogs_store({
         self.blogs.clear();
         self.pending_discovery = null;
         self.error_message = null;
-        yield storage.save_blogs([]);
-        yield Promise.all(ids.map(id => storage.delete_secret(id)));
+        yield Promise.all([storage.save_blogs([]), ...ids.map(id => storage.delete_secret(id))]);
       }),
 
       cancel_discovery() {

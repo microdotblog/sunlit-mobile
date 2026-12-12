@@ -48,10 +48,18 @@ function ComposerScreen({ navigation }) {
   }, [navigation, posted_location]);
 
   usePreventRemove(has_content, ({ data }) => {
+    if (Composer.is_posting) {
+      return;
+    }
+
     Alert.alert('Discard this post?', 'Your photos and text will be lost.', [
       { style: 'cancel', text: 'Keep editing' },
       {
         onPress: () => {
+          if (Composer.is_posting) {
+            return;
+          }
+
           Composer.reset();
           navigation.dispatch(data.action);
         },
@@ -124,13 +132,14 @@ function ComposerScreen({ navigation }) {
 
 const SectionCard = observer(function SectionCard({ section, navigation, show_placeholder }) {
   const theme = use_theme();
-  const media = section.media.slice();
+  const section_id = section.id;
+  const media_ids = section.media.map(media => media.id);
 
   async function add_photos() {
     const assets = await pick_assets();
 
     if (assets.length > 0) {
-      Composer.add_media(section.id, assets);
+      Composer.add_media(section_id, assets);
     }
   }
 
@@ -138,21 +147,23 @@ const SectionCard = observer(function SectionCard({ section, navigation, show_pl
     <View style={[styles.section, { backgroundColor: theme.colors.surface }]}>
       <TextInput
         multiline
-        onChangeText={text => Composer.set_text(section.id, text)}
+        onChangeText={text => Composer.set_text(section_id, text)}
         placeholder={show_placeholder ? 'Say something about these photos…' : 'Add some text…'}
         placeholderTextColor={theme.colors.ink_soft}
         style={[styles.section_input, { color: theme.colors.ink }]}
         value={section.text}
       />
-      <Sortable.Grid
-        columnGap={GRID_GAP}
-        columns={GRID_COLUMNS}
-        data={media}
-        keyExtractor={item => item.id}
-        onDragEnd={({ data }) => Composer.reorder_media(section.id, data.map(item => item.id))}
-        renderItem={({ item }) => <MediaThumb media={item} navigation={navigation} />}
-        rowGap={GRID_GAP}
-      />
+      {media_ids.length > 0 ? (
+        <Sortable.Grid
+          columnGap={GRID_GAP}
+          columns={GRID_COLUMNS}
+          data={media_ids}
+          keyExtractor={id => id}
+          onDragEnd={({ data }) => Composer.reorder_media(section_id, data)}
+          renderItem={({ item }) => <MediaThumb media_id={item} navigation={navigation} />}
+          rowGap={GRID_GAP}
+        />
+      ) : null}
       <Pressable accessibilityRole="button" hitSlop={6} onPress={add_photos} style={styles.section_add}>
         <Icon color={theme.colors.accent} name="add_photo" size={20} />
         <Text style={[styles.section_add_label, { color: theme.colors.accent }]}>Add photos</Text>
@@ -161,8 +172,14 @@ const SectionCard = observer(function SectionCard({ section, navigation, show_pl
   );
 });
 
-const MediaThumb = observer(function MediaThumb({ media, navigation }) {
+const MediaThumb = observer(function MediaThumb({ media_id, navigation }) {
   const theme = use_theme();
+  const media = Composer.find_media(media_id);
+
+  if (!media) {
+    return null;
+  }
+
   const can_crop = media.kind === 'image' && !media.uri.startsWith('http');
   const actions = build_media_actions(media, can_crop);
 
@@ -170,9 +187,9 @@ const MediaThumb = observer(function MediaThumb({ media, navigation }) {
     if (action_id === 'crop') {
       crop_media(media, theme);
     } else if (action_id === 'description') {
-      navigation.navigate('AltText', { media_id: media.id });
+      navigation.navigate('AltText', { media_id });
     } else if (action_id === 'remove') {
-      Composer.remove_media(media.id);
+      Composer.remove_media(media_id);
     }
   }
 
@@ -293,17 +310,17 @@ function build_media_actions(media, can_crop) {
   return actions;
 }
 
-async function crop_media(media, theme) {
+async function crop_media({ id, uri }, theme) {
   try {
     const result = await ImageCropPicker.openCropper({
       cropperActiveWidgetColor: theme.colors.accent,
       cropperToolbarTitle: 'Crop photo',
       freeStyleCropEnabled: true,
       mediaType: 'photo',
-      path: media.uri,
+      path: uri,
     });
 
-    Composer.replace_media_file(media.id, {
+    Composer.replace_media_file(id, {
       height: result.height,
       mime: result.mime,
       uri: result.path,

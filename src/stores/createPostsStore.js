@@ -3,6 +3,8 @@ import { applySnapshot, flow, isAlive, types } from 'mobx-state-tree';
 import { is_auth_error } from '../api/request';
 import Post, { normalize_posts } from './models/Post';
 
+const PROFILE_PAGE_SIZE = 25;
+
 const PostList = types
   .model('PostList', {
     key: types.identifier,
@@ -13,6 +15,7 @@ const PostList = types
     has_more: types.optional(types.boolean, true),
     did_load: types.optional(types.boolean, false),
     error_message: types.maybeNull(types.string),
+    more_error_message: types.maybeNull(types.string),
   })
   .volatile(() => ({
     request_token: 0,
@@ -21,6 +24,7 @@ const PostList = types
     begin_request(is_refresh) {
       self.request_token += 1;
       self.error_message = null;
+      self.more_error_message = null;
 
       if (is_refresh) {
         self.is_loading = self.items.length === 0;
@@ -54,6 +58,10 @@ const PostList = types
     set_error(message) {
       self.error_message = message;
     },
+
+    set_more_error(message) {
+      self.more_error_message = message;
+    },
   }))
   .views(self => ({
     posts() {
@@ -71,7 +79,7 @@ const PostList = types
     },
   }));
 
-export function create_posts_store({ api, get_token, on_auth_error = () => {} } = {}) {
+export function create_posts_store({ api, get_token, get_username = () => null, on_auth_error = () => {} } = {}) {
   return types
     .model('Posts', {
       posts: types.map(Post),
@@ -124,10 +132,10 @@ export function create_posts_store({ api, get_token, on_auth_error = () => {} } 
           }
 
           const snapshots = order_snapshots(normalize_posts(payload?.items), source);
-          list.replace_items(self.upsert_posts(snapshots), source.paginates && snapshots.length > 0);
+          list.replace_items(self.upsert_posts(snapshots), source.paginates && snapshots.length >= (source.count || 1));
         } catch (error) {
           if (isAlive(list) && list.request_token === request_token) {
-            list.set_error(resolve_error_message(error));
+            list.set_error(resolve_error_message(error, source));
           }
 
           yield handle_error(error);
@@ -140,7 +148,7 @@ export function create_posts_store({ api, get_token, on_auth_error = () => {} } 
 
       load_more: flow(function* (key) {
         const list = self.ensure_list(key);
-        const source = resolve_list_source(api, key);
+        const source = resolve_list_source(api, key, list.items.length);
         const before_id = list.last_id();
 
         if (!source.paginates || !list.has_more || list.is_loading || list.is_refreshing || list.is_loading_more || !before_id) {
@@ -156,9 +164,21 @@ export function create_posts_store({ api, get_token, on_auth_error = () => {} } 
             return;
           }
 
-          const snapshots = normalize_posts(payload?.items);
-          list.append_items(self.upsert_posts(snapshots), snapshots.length > 0);
+          if (source.count) {
+            const items = Array.isArray(payload?.items) ? payload.items : [];
+            const known_ids = new Set(list.items.map(post => post.id));
+            const new_items = items.filter(item => item?.id && !known_ids.has(`${item.id}`));
+            self.upsert_posts(normalize_posts(new_items));
+            const ids = [...new Set(items.map(item => `${item?.id}`).filter(id => self.posts.has(id)))];
+            list.replace_items(ids, ids.length >= source.count);
+          } else {
+            const snapshots = normalize_posts(payload?.items);
+            list.append_items(self.upsert_posts(snapshots), snapshots.length > 0);
+          }
         } catch (error) {
+          if (source.count && isAlive(list) && list.request_token === request_token) {
+            list.set_more_error('Could not load more photos.');
+          }
           yield handle_error(error);
         } finally {
           if (isAlive(list) && list.request_token === request_token) {
@@ -206,7 +226,7 @@ export function create_posts_store({ api, get_token, on_auth_error = () => {} } 
       delete_post: flow(function* (id, destination_uid = null) {
         const post = self.posts.get(id);
 
-        if (!post) {
+        if (!self.can_delete(post)) {
           return false;
         }
 
@@ -244,6 +264,15 @@ export function create_posts_store({ api, get_token, on_auth_error = () => {} } 
       },
     }))
     .views(self => ({
+      can_delete(post) {
+        const username = get_username();
+        if (!post?.is_deletable || !post.url || !get_token() || !username) {
+          return false;
+        }
+
+        return username.toLowerCase() === post.author.username.toLowerCase();
+      },
+
       get_post(id) {
         return self.posts.get(id) || null;
       },
@@ -271,7 +300,7 @@ export function conversation_key(id) {
   return `conversation:${id}`;
 }
 
-function resolve_list_source(api, key) {
+function resolve_list_source(api, key, loaded_count = 0) {
   if (key === 'timeline') {
     return { fetch: api.fetch_timeline, paginates: true };
   }
@@ -286,8 +315,10 @@ function resolve_list_source(api, key) {
 
   if (key.startsWith('photos:')) {
     const username = key.slice('photos:'.length);
+    const count = loaded_count + PROFILE_PAGE_SIZE;
     return {
-      fetch: params => api.fetch_user_photos({ ...params, username }),
+      count,
+      fetch: ({ token }) => api.fetch_user_photos({ token, username, count }),
       paginates: true,
     };
   }
@@ -312,9 +343,11 @@ function order_snapshots(snapshots, source) {
   }
 }
 
-function resolve_error_message(error) {
+function resolve_error_message(error, source) {
   if (is_auth_error(error)) {
     return 'Your Micro.blog session expired. Please sign in again.';
+  } else if (source.count) {
+    return 'Could not load photos.';
   } else {
     return 'Could not load posts. Pull to try again.';
   }

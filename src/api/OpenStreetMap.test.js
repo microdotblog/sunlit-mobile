@@ -1,7 +1,6 @@
-import { describe, expect, it } from 'bun:test';
+import { afterEach, describe, expect, it, mock } from 'bun:test';
 
-import { afterEach, mock } from 'bun:test';
-
+import app_config from '../../app.json';
 import { build_bbox, fetch_nearby_features, search_place_features, tiles_around, TILE_SIZE } from './OpenStreetMap';
 
 describe('build_bbox', () => {
@@ -52,7 +51,7 @@ describe('fetch_nearby_features', () => {
     expect(params.get('radius')).toBe('1');
     expect(params.getAll('osm_tag')).toContain('amenity');
     expect(params.getAll('osm_tag')).toContain('!amenity:parking');
-    expect(options.headers['User-Agent']).toMatch(/^Sunlit\/\d+\.\d+\.\d+ \(Android/);
+    expect(options.headers['User-Agent']).toBe(`Sunlit/${app_config.expo.version} (Android; https://sunlit.io/)`);
   });
 
   it('turns a dropped connection into a friendly error', async () => {

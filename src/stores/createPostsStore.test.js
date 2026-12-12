@@ -1,6 +1,6 @@
 import { describe, expect, it, mock } from 'bun:test';
 
-import { conversation_key, create_posts_store } from './createPostsStore';
+import { conversation_key, create_posts_store, photos_key } from './createPostsStore';
 
 function item(id, extra = {}) {
   return {
@@ -30,7 +30,7 @@ function build_store(api_overrides = {}) {
     ...api_overrides,
   };
   const on_auth_error = mock(() => {});
-  const store = create_posts_store({ api, get_token: () => 'token-1', on_auth_error });
+  const store = create_posts_store({ api, get_token: () => 'token-1', get_username: () => 'Jean', on_auth_error });
 
   return { api, on_auth_error, store };
 }
@@ -204,8 +204,81 @@ describe('create_posts_store', () => {
     expect(store.get_post('3').media[0].url).toBe('https://example.com/3.jpg');
   });
 
+  it('requests more profile photos by count and stops at the end without duplicates', async () => {
+    const photos = Array.from({ length: 53 }, (_, index) => item(53 - index));
+    const { api, store } = build_store({
+      fetch_user_photos: mock(async ({ count }) => ({ items: photos.slice(0, count) })),
+    });
+    const key = photos_key('jean');
+    await store.refresh(key);
+    const list = store.get_list(key);
+    expect(list.items).toHaveLength(25);
+    await store.load_more(key);
+    expect(api.fetch_user_photos).toHaveBeenLastCalledWith({ token: 'token-1', username: 'jean', count: 50 });
+    expect(list.items).toHaveLength(50);
+    await store.load_more(key);
+    expect(ids(list)).toEqual(photos.map(photo => photo.id));
+    expect(list.has_more).toBe(false);
+    await store.load_more(key);
+    expect(api.fetch_user_photos).toHaveBeenCalledTimes(3);
+  });
+
+  it('keeps a failed profile request distinct from a successfully loaded empty grid', async () => {
+    const { api, store } = build_store();
+    const key = photos_key('jean');
+    api.fetch_user_photos.mockRejectedValueOnce(new Error('Service unavailable'));
+    await store.refresh(key);
+    const list = store.get_list(key);
+    expect(list.error_message).toBe('Could not load photos.');
+    expect(list.did_load).toBe(false);
+
+    await store.refresh(key);
+    expect(list.error_message).toBeNull();
+    expect(list.did_load).toBe(true);
+    expect(list.has_more).toBe(false);
+  });
+
+  it('retries a failed profile page without discarding the photos already shown', async () => {
+    const photos = Array.from({ length: 28 }, (_, index) => item(28 - index));
+    const { api, store } = build_store({
+      fetch_user_photos: mock(async ({ count }) => ({ items: photos.slice(0, count) })),
+    });
+    const key = photos_key('jean');
+    await store.refresh(key);
+    const list = store.get_list(key);
+    api.fetch_user_photos.mockRejectedValueOnce(new Error('Service unavailable'));
+    await store.load_more(key);
+    expect(list.more_error_message).toBe('Could not load more photos.');
+    expect(list.items).toHaveLength(25);
+    expect(list.has_more).toBe(true);
+
+    await store.load_more(key);
+    expect(list.more_error_message).toBeNull();
+    expect(list.items).toHaveLength(28);
+    expect(list.has_more).toBe(false);
+  });
+
+  it('rejects deletion when signed out, for another author, or without permission', async () => {
+    const { api } = build_store();
+    let token = null;
+    let username = 'jean';
+    const store = create_posts_store({ api, get_token: () => token, get_username: () => username });
+    const post = store.upsert_post({ id: '2', author: { username: 'jean' }, url: 'https://jean.blog/2', is_deletable: true });
+    expect(store.can_delete(post)).toBe(false);
+    expect(await store.delete_post('2')).toBe(false);
+    token = 'token';
+    username = 'alex';
+    expect(store.can_delete(post)).toBe(false);
+    expect(await store.delete_post('2')).toBe(false);
+    username = 'jean';
+    store.upsert_post({ id: '2', author: { username: 'jean' }, url: 'https://jean.blog/2', is_deletable: false });
+    expect(await store.delete_post('2')).toBe(false);
+    expect(api.delete_post).not.toHaveBeenCalled();
+  });
+
   it('deletes a post by its URL and drops it from every list', async () => {
-    const { api, store } = build_store({ fetch_discover: mock(async () => ({ items: [item(2, { url: 'https://vincent.blog/2.html' })] })) });
+    const own_post = item(2, { url: 'https://vincent.blog/2.html', _microblog: { is_deletable: true } });
+    const { api, store } = build_store({ fetch_discover: mock(async () => ({ items: [own_post] })) });
     await store.refresh('timeline');
     await store.refresh('discover');
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
+import { build_html } from './composition';
 import { parse_post_html, resolve_aspect_ratio } from './postContent';
 
 describe('parse_post_html', () => {
@@ -29,6 +30,25 @@ describe('parse_post_html', () => {
     );
 
     expect(media[0].url).toBe('https://example.com/photo.jpg');
+  });
+
+  it('restores original URLs from a Sunlit gallery without decoding escapes inside the URLs', () => {
+    const locations = {
+      a: { url: 'https://example.com/photos/one%2Ftwo.jpg' },
+      b: { url: 'https://example.com/photos/three.jpg' },
+    };
+    const section = { text: 'Walk', media: [{ id: 'a', alt: 'Bridge' }, { id: 'b', alt: 'Shore' }] };
+    const html = build_html([section, { text: 'End', media: [] }], locations);
+    const { media } = parse_post_html(html);
+
+    expect(media.map(item => item.url)).toEqual([locations.a.url, locations.b.url]);
+    expect(media.map(item => item.alt)).toEqual(['Bridge', 'Shore']);
+  });
+
+  it('leaves unrelated thumbnails alone', () => {
+    const url = 'https://cdn.micro.blog/photos/200/filename.jpg';
+    const { media } = parse_post_html(`<a href="https://other.example"><img src="${url}"></a>`);
+    expect(media[0].url).toBe(url);
   });
 
   it('uses the poster as the image for videos', () => {
