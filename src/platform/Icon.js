@@ -6,7 +6,7 @@ import { SFSymbol } from 'react-native-sfsymbols';
 const ICONS = {
   timeline: { android: 'photo-library', ios: 'bubble.left.and.bubble.right' },
   mentions: { android: 'alternate-email', ios: 'at' },
-  discover: { android: 'explore', ios: 'magnifyingglass' },
+  discover: { android: 'search', ios: 'magnifyingglass' },
   places: { android: 'place', ios: 'mappin.and.ellipse' },
   grid: { android: 'view-grid-outline', android_component: MaterialCommunityIcons, ios: 'square.grid.2x2' },
   list: { android: 'view-agenda-outline', android_component: MaterialCommunityIcons, ios: 'rectangle.grid.1x2' },
