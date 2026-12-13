@@ -5,7 +5,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { is_single_back, matches_photo, photo_offset, TimelinePhoto } from './timelinePhoto';
 
-const DURATION_MS = 300;
+const DURATION_MS = 200;
 const LOAD_WAIT_MS = 450;
 
 export function use_timeline_transition({ navigation, animate_photo, post, initial_index }) {

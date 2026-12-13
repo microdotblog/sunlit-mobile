@@ -3,6 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { observer } from 'mobx-react';
 
+import { compact_header, use_tab_header_height } from '../platform/headers';
 import Icon from '../platform/Icon';
 import AltTextScreen from '../screens/AltTextScreen';
 import CheckInDelayScreen from '../screens/CheckInDelayScreen';
@@ -32,7 +33,7 @@ const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
 
 function conversation_options({ route }) {
-  const options = { title: 'Conversation' };
+  const options = compact_header('Conversation');
   if (typeof route.params?.animate_photo === 'boolean') {
     options.animation = 'none';
     if (route.params.animate_photo) {
@@ -44,14 +45,18 @@ function conversation_options({ route }) {
 
 const Home = observer(function Home() {
   const theme = use_theme();
+  const header_height = use_tab_header_height();
   const is_signed_in = Auth.is_signed_in();
 
   return (
     <Tabs.Navigator
-      screenOptions={({ navigation }) => ({
+      screenOptions={({ navigation, route }) => ({
         headerRight: () => <AccountButton navigation={navigation} />,
         headerShadowVisible: false,
-        headerStyle: { backgroundColor: theme.colors.canvas },
+        headerStyle: {
+          backgroundColor: theme.colors.canvas,
+          height: route.name === 'Discover' ? undefined : header_height,
+        },
         headerTitleAlign: 'left',
       })}
       tabBar={props => <TabBar {...props} />}

@@ -1,8 +1,10 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+import { HeaderTitle } from '@react-navigation/elements';
 import { observer } from 'mobx-react';
 
 import Avatar from '../components/Avatar';
+import { tab_title_style } from '../platform/headers';
 import Icon from '../platform/Icon';
 import Auth from '../stores/Auth';
 import { use_theme } from '../theme/theme';
@@ -12,7 +14,7 @@ export function ScrollToTopTitle({ title, on_press }) {
 
   return (
     <Pressable accessibilityHint="Scrolls to the top" accessibilityRole="header" hitSlop={8} onPress={on_press}>
-      <Text style={[styles.title, { color: theme.colors.ink }]}>{title}</Text>
+      <HeaderTitle style={tab_title_style} tintColor={theme.colors.ink}>{title}</HeaderTitle>
     </Pressable>
   );
 }
@@ -68,10 +70,6 @@ export function use_scroll_to_top_title(navigation, title, list_ref) {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: 22,
-    fontWeight: '600',
-  },
   account_button: {
     marginRight: 16,
   },
