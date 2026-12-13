@@ -3,7 +3,7 @@ import { Parser } from 'htmlparser2';
 const EMOJI_IMAGE_PATTERN = '/images/core/emoji';
 const THUMBNAIL_PREFIX = /^https:\/\/(?:cdn\.)?micro\.blog\/photos\/(?:50|200)\//i;
 const BLOCK_TAGS = new Set([
-  'p', 'div', 'blockquote', 'li', 'ul', 'ol', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'figure', 'figcaption', 'pre',
+  'p', 'div', 'li', 'ul', 'ol', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'figure', 'figcaption', 'pre',
 ]);
 const BOLD_TAGS = new Set(['strong', 'b', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
 const ITALIC_TAGS = new Set(['em', 'i', 'cite']);
@@ -13,6 +13,8 @@ export function parse_post_html(html = '') {
   const media = [];
   const paragraphs = [];
   const link_stack = [];
+  const quote_stack = [];
+  let next_quote_id = 1;
   let current_spans = [];
   let bold_depth = 0;
   let italic_depth = 0;
@@ -42,6 +44,11 @@ export function parse_post_html(html = '') {
       bold: bold_depth > 0,
       italic: italic_depth > 0,
     };
+
+    if (quote_stack.length > 0) {
+      span.quote = quote_stack[quote_stack.length - 1];
+    }
+
     const previous_span = current_spans[current_spans.length - 1];
 
     if (previous_span && has_same_style(previous_span, span)) {
@@ -63,11 +70,13 @@ export function parse_post_html(html = '') {
           handle_video(attributes.src);
         } else if (name === 'source' && pending_video) {
           handle_video(attributes.src);
-        } else if (name === 'br') {
-          flush_paragraph();
         } else if (name === 'a') {
           link_stack.push(`${attributes.href || ''}`.trim() || null);
-        } else if (BLOCK_TAGS.has(name)) {
+        } else if (name === 'blockquote') {
+          flush_paragraph();
+          quote_stack.push({ id: next_quote_id, depth: quote_stack.length + 1 });
+          next_quote_id += 1;
+        } else if (name === 'br' || BLOCK_TAGS.has(name)) {
           flush_paragraph();
         }
 
@@ -91,6 +100,9 @@ export function parse_post_html(html = '') {
           link_stack.pop();
         } else if (name === 'video') {
           pending_video = null;
+        } else if (name === 'blockquote') {
+          flush_paragraph();
+          quote_stack.pop();
         } else if (BLOCK_TAGS.has(name)) {
           flush_paragraph();
         }
@@ -180,6 +192,23 @@ export function paragraphs_to_plain_text(paragraphs = []) {
   return paragraphs
     .map(spans => spans.map(span => span.text).join(''))
     .join('\n\n');
+}
+
+export function group_paragraphs(paragraphs) {
+  const groups = [];
+
+  for (const spans of paragraphs) {
+    const quote = spans[0]?.quote;
+    const previous = groups[groups.length - 1];
+
+    if (previous && previous.quote?.id === quote?.id) {
+      previous.paragraphs.push(spans);
+    } else {
+      groups.push({ quote, paragraphs: [spans] });
+    }
+  }
+
+  return groups;
 }
 
 function expand_thumbnail(source) {

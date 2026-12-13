@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import { build_html } from './composition';
-import { parse_post_html, resolve_aspect_ratio } from './postContent';
+import { group_paragraphs, paragraphs_to_plain_text, parse_post_html, resolve_aspect_ratio } from './postContent';
 
 describe('parse_post_html', () => {
   it('separates photos from text and keeps alt text and dimensions', () => {
@@ -83,6 +83,39 @@ describe('parse_post_html', () => {
       [{ text: 'Second', href: null, bold: false, italic: false }],
       [{ text: 'line & more', href: null, bold: false, italic: false }],
     ]);
+  });
+});
+
+describe('block quotes', () => {
+  it('indents only the quoted paragraphs and keeps links, emphasis, and plain text', () => {
+    const { paragraphs } = parse_post_html(
+      '<p>Before</p>\n<blockquote cite="https://example.com"><p>From <a href="https://example.com"><em>here</em></a>.</p>' +
+      '<p>Another <strong>line</strong>.</p></blockquote>\n<p>After</p>',
+    );
+    const groups = group_paragraphs(paragraphs);
+
+    expect(groups.map(group => group.quote?.depth)).toEqual([undefined, 1, undefined]);
+    expect(groups[1].paragraphs).toHaveLength(2);
+    expect(groups[1].paragraphs[0][1]).toMatchObject({ text: 'here', href: 'https://example.com', italic: true });
+    expect(groups[1].paragraphs[1][1]).toMatchObject({ text: 'line', bold: true });
+    expect(paragraphs_to_plain_text(paragraphs)).toBe('Before\n\nFrom here.\n\nAnother line.\n\nAfter');
+  });
+
+  it('keeps separate quotes distinct and ignores an empty quote', () => {
+    const { paragraphs } = parse_post_html(
+      '<blockquote>One<br>Two</blockquote><blockquote> </blockquote><blockquote>Three</blockquote>',
+    );
+    const groups = group_paragraphs(paragraphs);
+
+    expect(groups.map(group => paragraphs_to_plain_text(group.paragraphs))).toEqual(['One\n\nTwo', 'Three']);
+    expect(groups.map(group => group.quote.depth)).toEqual([1, 1]);
+  });
+
+  it('returns to the outer indentation after a nested quote', () => {
+    const { paragraphs } = parse_post_html('Intro<blockquote>Outer<blockquote>Inner</blockquote>Outer</blockquote>End');
+    const groups = group_paragraphs(paragraphs);
+
+    expect(groups.map(group => group.quote?.depth)).toEqual([undefined, 1, 2, 1, undefined]);
   });
 });
 

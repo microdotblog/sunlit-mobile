@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { group_paragraphs } from '../stores/models/postContent';
 import { use_theme } from '../theme/theme';
 
 export default function HtmlText({ paragraphs = [], on_link, number_of_lines, style }) {
@@ -23,15 +24,30 @@ export default function HtmlText({ paragraphs = [], on_link, number_of_lines, st
     );
   }
 
-  return (
-    <View style={styles.paragraphs}>
-      {paragraphs.map((spans, index) => (
-        <Text key={index} selectable style={text_style}>
-          {render_spans(spans, theme, on_link)}
-        </Text>
-      ))}
-    </View>
-  );
+  function render_group(group, index) {
+    const content = group.paragraphs.map((spans, paragraph_index) => (
+      <Text key={paragraph_index} selectable style={text_style}>
+        {render_spans(spans, theme, on_link)}
+      </Text>
+    ));
+
+    if (!group.quote) {
+      return <React.Fragment key={index}>{content}</React.Fragment>;
+    }
+
+    const quote_style = {
+      borderStartColor: theme.colors.line,
+      marginStart: 4 + Math.min(group.quote.depth - 1, 2) * 12,
+    };
+
+    return (
+      <View key={index} style={[styles.paragraphs, styles.quote, quote_style]}>
+        {content}
+      </View>
+    );
+  }
+
+  return <View style={styles.paragraphs}>{group_paragraphs(paragraphs).map(render_group)}</View>;
 }
 
 function render_spans(spans, theme, on_link) {
@@ -61,6 +77,10 @@ function render_spans(spans, theme, on_link) {
 const styles = StyleSheet.create({
   paragraphs: {
     gap: 10,
+  },
+  quote: {
+    borderStartWidth: 3,
+    paddingStart: 12,
   },
   text: {
     fontSize: 16,
