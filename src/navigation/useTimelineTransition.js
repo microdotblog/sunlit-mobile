@@ -1,19 +1,20 @@
 import React from 'react';
 import { usePreventRemove } from '@react-navigation/native';
-import { Easing, useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Gesture } from 'react-native-gesture-handler';
+import { Easing, measure, useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { is_single_back, matches_photo, photo_offset, TimelinePhoto } from './timelinePhoto';
+import { is_back_swipe, is_single_back, matches_photo, photo_offset, TimelinePhoto } from './timelinePhoto';
 
 const DURATION_MS = 200;
 const LOAD_WAIT_MS = 450;
 
-export function use_timeline_transition({ navigation, animate_photo, post, initial_index }) {
+export function use_timeline_transition({ navigation, animate_photo, post, initial_index, can_swipe_back }) {
   const timeline_photo = React.useContext(TimelinePhoto);
   const [source] = React.useState(() => animate_photo ? timeline_photo.current : null);
   const viewport_ref = React.useRef(null);
-  const photo_ref = React.useRef(null);
-  const page = React.useRef(initial_index);
+  const photo_ref = useAnimatedRef();
+  const page = useSharedValue(initial_index);
   const [is_moving, set_moving] = React.useState(() => matches_photo(source, post, initial_index));
   const phase = React.useRef(is_moving ? 'waiting' : 'open');
   const progress = useSharedValue(is_moving ? 0 : 1);
@@ -54,7 +55,7 @@ export function use_timeline_transition({ navigation, animate_photo, post, initi
   }, [source, timeline_photo, progress]);
 
   function measure_offset() {
-    if (!displayed.current || !matches_photo(source, post, page.current)) {
+    if (!displayed.current || !matches_photo(source, post, page.value)) {
       return null;
     }
 
@@ -87,6 +88,33 @@ export function use_timeline_transition({ navigation, animate_photo, post, initi
       }
     });
   }
+
+  function go_back() {
+    if (phase.current === 'open' && navigation.isFocused() && navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  }
+
+  const swipe_back = Gesture.Pan()
+    .enabled(can_swipe_back && !is_moving)
+    .maxPointers(1)
+    .activeOffsetX(8)
+    .failOffsetX(-8)
+    .failOffsetY([-12, 12])
+    .onTouchesDown((event, manager) => {
+      if (page.value > 0) {
+        const photo = measure(photo_ref);
+        const y = event.allTouches[0].absoluteY;
+        if (photo && y >= photo.pageY && y < photo.pageY + photo.height) {
+          manager.fail();
+        }
+      }
+    })
+    .onEnd((event, success) => {
+      if (success && is_back_swipe(event)) {
+        scheduleOnRN(go_back);
+      }
+    });
 
   usePreventRemove(Boolean(source), ({ data }) => {
     if (!is_single_back(data.action) || !navigation.isFocused() || phase.current === 'waiting') {
@@ -140,11 +168,12 @@ export function use_timeline_transition({ navigation, animate_photo, post, initi
   return {
     viewport_ref,
     photo_ref,
+    swipe_back,
     is_moving,
     photo_style,
     canvas_style,
     details_style,
     on_display: source ? open : undefined,
-    on_page_change: index => { page.current = index; },
+    on_page_change: index => { page.value = index; },
   };
 }

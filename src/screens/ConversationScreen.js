@@ -2,6 +2,7 @@ import React from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { observer } from 'mobx-react';
+import { GestureDetector } from 'react-native-gesture-handler';
 import { KeyboardAvoidingView, useKeyboardState } from 'react-native-keyboard-controller';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -53,7 +54,13 @@ const Conversation = observer(function Conversation({ id, navigation, route }) {
   const can_delete = Posts.can_delete(hero_post);
   const animate_photo = route.params?.animate_photo === true;
   const initial_index = hero_post?.id === id && Number.isInteger(route.params.index) ? route.params.index : 0;
-  const transition = use_timeline_transition({ navigation, animate_photo, post: hero_post, initial_index });
+  const transition = use_timeline_transition({
+    navigation,
+    animate_photo,
+    post: hero_post,
+    initial_index,
+    can_swipe_back: typeof route.params?.animate_photo === 'boolean',
+  });
 
   React.useLayoutEffect(() => {
     if (!hero_post) {
@@ -113,33 +120,37 @@ const Conversation = observer(function Conversation({ id, navigation, route }) {
         keyboardVerticalOffset={header_height}
         style={styles.screen}
       >
-        <FlatList
-          ListEmptyComponent={details(render_empty())}
-          ListHeaderComponent={hero_post ? (
-            <ConversationHero
-              initial_index={initial_index}
-              navigation={navigation}
-              post={hero_post}
-              transition={transition}
+        <GestureDetector gesture={transition.swipe_back}>
+          <View style={styles.list}>
+            <FlatList
+              ListEmptyComponent={details(render_empty())}
+              ListHeaderComponent={hero_post ? (
+                <ConversationHero
+                  initial_index={initial_index}
+                  navigation={navigation}
+                  post={hero_post}
+                  transition={transition}
+                />
+              ) : null}
+              ListHeaderComponentStyle={styles.photo}
+              data={replies}
+              keyExtractor={item => item.id}
+              keyboardShouldPersistTaps="handled"
+              refreshControl={
+                <RefreshControl
+                  colors={[theme.colors.accent]}
+                  onRefresh={pull_to_refresh}
+                  progressBackgroundColor={theme.colors.canvas}
+                  refreshing={is_pulling}
+                />
+              }
+              renderItem={({ item }) => details(
+                <PostRow include_conversation_action={false} navigation={navigation} post={item} />
+              )}
+              style={styles.list}
             />
-          ) : null}
-          ListHeaderComponentStyle={styles.photo}
-          data={replies}
-          keyExtractor={item => item.id}
-          keyboardShouldPersistTaps="handled"
-          refreshControl={
-            <RefreshControl
-              colors={[theme.colors.accent]}
-              onRefresh={pull_to_refresh}
-              progressBackgroundColor={theme.colors.canvas}
-              refreshing={is_pulling}
-            />
-          }
-          renderItem={({ item }) => details(
-            <PostRow include_conversation_action={false} navigation={navigation} post={item} />
-          )}
-          style={styles.list}
-        />
+          </View>
+        </GestureDetector>
         {is_signed_in && hero_post ? details(<ReplyBar posts={thread} reply_to_id={id} />) : null}
       </KeyboardAvoidingView>
     </View>

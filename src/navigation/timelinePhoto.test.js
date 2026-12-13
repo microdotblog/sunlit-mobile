@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { is_single_back, matches_photo, photo_offset } from './timelinePhoto';
+import { is_back_swipe, is_single_back, matches_photo, photo_offset } from './timelinePhoto';
 
 describe('matches_photo', () => {
   const source = { id: '42', index: 1, url: 'coast.jpg' };
@@ -46,5 +46,24 @@ describe('is_single_back', () => {
     expect(is_single_back({ type: 'POP', payload: { count: 1 } })).toBe(true);
     expect(is_single_back({ type: 'POP', payload: { count: 2 } })).toBe(false);
     expect(is_single_back({ type: 'RESET' })).toBe(false);
+  });
+});
+
+describe('is_back_swipe', () => {
+  it('accepts a deliberate right swipe or a shorter quick flick', () => {
+    expect(is_back_swipe({ translationX: 94, translationY: -20, velocityX: 0 })).toBe(true);
+    expect(is_back_swipe({ translationX: 45, translationY: 8, velocityX: 950 })).toBe(true);
+  });
+
+  it('ignores short drags and vertical or diagonal scrolling', () => {
+    expect(is_back_swipe({ translationX: 45, translationY: 8, velocityX: 180 })).toBe(false);
+    expect(is_back_swipe({ translationX: 12, translationY: 0, velocityX: 950 })).toBe(false);
+    expect(is_back_swipe({ translationX: 85, translationY: -220, velocityX: 350 })).toBe(false);
+    expect(is_back_swipe({ translationX: 100, translationY: 90, velocityX: 920 })).toBe(false);
+  });
+
+  it('ignores left swipes and swipes that reverse direction before release', () => {
+    expect(is_back_swipe({ translationX: -120, translationY: 4, velocityX: -850 })).toBe(false);
+    expect(is_back_swipe({ translationX: 100, translationY: 5, velocityX: -520 })).toBe(false);
   });
 });

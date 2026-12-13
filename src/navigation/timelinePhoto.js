@@ -15,6 +15,13 @@ export function is_single_back(action) {
   return action.type === 'GO_BACK' || (action.type === 'POP' && action.payload?.count === 1);
 }
 
+export function is_back_swipe({ translationX, translationY, velocityX }) {
+  'worklet';
+  const horizontal = translationX > Math.abs(translationY) * 1.5;
+  const quick_swipe = translationX >= 32 && velocityX >= 800;
+  return horizontal && velocityX > -300 && (translationX >= 72 || quick_swipe);
+}
+
 export function photo_offset(source, destination, viewport) {
   if (!source?.width || !source.height || !destination?.width || !destination.height || !viewport?.height) {
     return null;
