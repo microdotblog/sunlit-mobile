@@ -89,7 +89,7 @@ function ImageViewerScreen({ navigation, route }) {
             <View style={styles.top_actions}>
               {Auth.is_signed_in() ? (
                 <OverlayButton
-                  icon={post.is_bookmark ? 'bookmark' : 'bookmark_outline'}
+                  icon={post.is_bookmark ? 'star' : 'star_outline'}
                   label={post.is_bookmark ? 'Remove bookmark' : 'Bookmark'}
                   on_press={() => perform_post_action(navigation, post, 'bookmark')}
                 />
