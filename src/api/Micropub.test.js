@@ -1,8 +1,24 @@
 import { afterEach, describe, expect, it, mock } from 'bun:test';
+import { installFormDataPatch } from 'expo/src/winter/FormData';
+import { convertFormDataAsync } from 'expo/src/winter/fetch/convertFormData';
 
-import { create_post, delete_post, fetch_config, upload_media } from './Micropub';
+mock.module('expo-file-system', () => ({
+  File: class {
+    constructor(uri) {
+      this.name = uri.split('/').pop();
+      this.type = { jpg: 'image/jpeg', png: 'image/png', mp4: 'video/mp4' }[this.name.split('.').pop()];
+    }
+
+    async bytes() {
+      return new Uint8Array([0, 127, 255]);
+    }
+  },
+}));
+
+const { create_post, delete_post, fetch_config, upload_media } = await import('./Micropub');
 
 const original_fetch = globalThis.fetch;
+const original_form_data = globalThis.FormData;
 
 function respond_with(status, body, headers = {}) {
   const fetch_mock = mock(async () => new Response(body, { status, headers }));
@@ -12,9 +28,27 @@ function respond_with(status, body, headers = {}) {
 
 afterEach(() => {
   globalThis.fetch = original_fetch;
+  globalThis.FormData = original_form_data;
 });
 
 describe('upload_media', () => {
+  it.each([
+    ['photo.jpg', 'image/jpeg'],
+    ['photo.png', 'image/png'],
+    ['video.mp4', 'video/mp4'],
+  ])('encodes a local %s with Expo fetch', async (name, type) => {
+    globalThis.FormData = installFormDataPatch(class { _parts = []; });
+    const fetch_mock = respond_with(201, '', { Location: 'https://example.com/upload' });
+    const file = { uri: `file:///cache/${name}`, name, type };
+
+    await upload_media({ token: 't', destination_uid: 'https://example.com/', file });
+
+    const { body } = await convertFormDataAsync(fetch_mock.mock.calls[0][1].body, 'boundary');
+    const part = Buffer.from(body).toString('latin1');
+    expect(part).toContain('name="mp-destination"\r\n\r\nhttps://example.com/\r\n--boundary');
+    expect(part).toContain(`name="file"; filename="${name}"\r\ncontent-type: ${type}\r\n\r\n\x00\x7f\xff\r\n--boundary--`);
+  });
+
   it('sends the destination before the file and reads the Location header', async () => {
     const fetch_mock = respond_with(202, '', { Location: 'https://vincent.blog/uploads/a.jpg' });
 

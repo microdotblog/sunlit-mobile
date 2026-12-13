@@ -1,3 +1,5 @@
+import { File } from 'expo-file-system';
+
 import { request_json, send_request } from './request';
 
 export const MICROPUB_PATH = '/micropub';
@@ -17,7 +19,7 @@ export async function upload_media({ token, media_endpoint = MICROPUB_MEDIA_PATH
     multipart.append('mp-destination', destination_uid);
   }
 
-  multipart.append('file', file);
+  multipart.append('file', file.uri ? new File(file.uri) : file);
 
   const { data, location } = await send_request(media_endpoint, {
     token,
