@@ -84,7 +84,7 @@
     ],
     "android": {
       "package": "blog.micro.sunlit",
-      "versionCode": 3,
+      "versionCode": 4,
       "googleServicesFile": "./google-services.json",
       "allowBackup": false,
       "adaptiveIcon": {
