@@ -34,6 +34,16 @@ describe('create_location_reader', () => {
     expect(Location.getCurrentPositionAsync).not.toHaveBeenCalled();
   });
 
+  it('requests a fresh fix when Core Location returns an invalid cached position', async () => {
+    const Location = build_location({
+      requestForegroundPermissionsAsync: mock(async () => ({ status: 'granted', ios: { scope: 'whenInUse' } })),
+      getLastKnownPositionAsync: mock(async () => ({ coords: { latitude: 0, longitude: 0, accuracy: -1 } })),
+    });
+
+    expect(await create_location_reader(Location)()).toEqual({ latitude: 45.5231, longitude: -122.6765 });
+    expect(Location.getCurrentPositionAsync).toHaveBeenCalledTimes(1);
+  });
+
   it('explains a denied permission', async () => {
     const Location = build_location({ requestForegroundPermissionsAsync: mock(async () => ({ status: 'denied' })) });
 

@@ -5,6 +5,7 @@ import { observer } from 'mobx-react';
 
 import Avatar from '../components/Avatar';
 import { open_in_browser } from '../navigation/links';
+import { SHOW_PLACES_TAB } from '../platform/places';
 import Auth from '../stores/Auth';
 import Destinations from '../stores/Destinations';
 import Places from '../stores/Places';
@@ -14,7 +15,7 @@ import { use_theme } from '../theme/theme';
 const CREDITS_URL = 'https://sunlit.io/';
 const HELP_URL = 'https://help.micro.blog/';
 
-function SettingsScreen({ navigation, route }) {
+function SettingsScreen({ navigation }) {
   const theme = use_theme();
   const version = `${Application.nativeApplicationVersion || ''} (${Application.nativeBuildVersion || ''})`;
   const destination = Destinations.selected_target();
@@ -53,9 +54,9 @@ function SettingsScreen({ navigation, route }) {
         on_press={() => navigation.navigate('Destinations')}
         value={destination ? destination.name : ''}
       />
-      {route.params?.show_places ? (
+      {SHOW_PLACES_TAB && Auth.is_signed_in() ? (
         <>
-          <SectionLabel title="Check-ins" />
+          <SectionLabel title="Location check-ins" />
           <SettingsRow
             label="Check in to"
             on_press={() => navigation.navigate('Destinations', { purpose: 'check_ins' })}

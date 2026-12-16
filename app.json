@@ -33,6 +33,8 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "Sunlit uses your location to find nearby places when you check in.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
           "isAndroidBackgroundLocationEnabled": false,
           "isAndroidForegroundServiceEnabled": false
         }

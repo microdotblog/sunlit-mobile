@@ -37,9 +37,11 @@ Verified on the Pixel 7 emulator while signed in: the compose button and its lon
 
 ## Milestone 3: Places
 
-- [x] Place search on OpenStreetMap through Photon (komoot): nearby places within 1 km, live search within 10 km
+- [x] Enable Places and its settings for signed-in iOS users. Keep both hidden on Android.
+- [x] Use the local `SunlitMaps` Expo module on iOS for MapKit search within 1 km and typed queries in a 10 km by 10 km region. Rebuild the iOS app after native module changes.
+- [x] Keep the Android implementation of place search through Photon (komoot).
 - [x] Check-in composer, JSON h-entry with `checkin` h-card (same as iOS, `maps.apple.com` link)
-- [x] Check-in history (`q=source`, paged up to 500, filtered), OSM tile thumbnails
+- [x] Check-in history (`q=source`, paged up to 500, filtered), MapKit thumbnails on iOS and OSM tiles on Android
 - [x] Check-in publish delay setting, and a separate check-in blog
 - [x] Delete check-ins (long-press menu, the Android idiom for iOS swipe-to-delete)
 
@@ -82,7 +84,7 @@ Verified on the Pixel 7 emulator: the permission prompt on first opening Mention
 - **iOS alt text bug.** iOS Snippets drops empty `mp-photo-alt[]` values, so alt text shifts onto the wrong photos when some are blank. Android sends aligned arrays. Worth fixing in Snippets.
 - **Predictive back.** It is disabled because enabling it made back presses skip React Navigation on RN 0.86. Try again after the next RN or react-native-screens upgrade.
 - **Timeline offline cache.** iOS keeps no disk cache. inkwell caches its timeline as JSON. Is that worth adding?
-- **OSM fair use.** Places use the public Photon (photon.komoot.io) and OSM tile servers, with an identifying User-Agent and attribution. If Sunlit grows, move to a hosted OSM provider or a Micro.blog-run Photon. The public Overpass servers were overloaded in testing (all mirrors 502 or timing out), which is why Photon was chosen.
+- **OSM fair use.** The disabled Android implementation uses the public Photon (photon.komoot.io) and OSM tile servers, with an identifying User-Agent and attribution. If Sunlit grows, move to a hosted OSM provider or a Micro.blog-run Photon. The public Overpass servers were overloaded in testing (all mirrors 502 or timing out), which is why Photon was chosen.
 - **IndieAuth client_id.** `https://sunlit.io/` is assumed. Check that the Micro.blog consent screen shows "Sunlit" nicely (sunlit.io may need h-app markup or a `client.json`).
 - **Notification icon.** The white wave glyph in `assets/images/notification-icon.png` was drawn in code to match the app icon. Swap in a designed asset if you want one.
 - **Push.** Sunlit for Android shares microblog-react's Firebase project (`micro-blog-7fd03`): add an Android app for `blog.micro.sunlit` there and download its `google-services.json`. The server maps `Sunlit for Android` onto the Micro.blog push credentials (microblog-web branch `feature/sunlit-fcm`). It must not register as `Sunlit`, which the server treats as the iOS app and sends over APNs.
@@ -90,5 +92,5 @@ Verified on the Pixel 7 emulator: the permission prompt on first opening Mention
 - **sunlit.io/micropub/redirect.** External Micropub sign-in relies on this page bouncing to `sunlit://micropub` with `code`, `state`, and `me`. Confirm it does this for Android, not only for the iOS app.
 - **Hosts that block OkHttp.** wordpress.org drops connections that send OkHttp's default `okhttp/x` user agent. Every request now sends `USER_AGENT`. Watch for other hosts that filter by user agent.
 - **Release signing.** Keystore and Play Console listing for `blog.micro.sunlit`.
-- **Privacy disclosure.** Nearby lookups and place searches send coordinates to komoot's Photon (photon.komoot.io), and tiles come from tile.openstreetmap.org. The Play Data safety form and the Sunlit privacy policy need to say so. The user's own fix is never posted, only the chosen venue.
+- **Privacy disclosure.** iOS uses Apple Maps for nearby lookups, searches and thumbnails. Before enabling Places on Android, account for Photon (photon.komoot.io) and tile.openstreetmap.org in Play Data safety and the Sunlit privacy policy. A check-in includes only the chosen venue's coordinates.
 - **External blog credentials.** iOS keeps per-blog tokens and XML-RPC passwords in UserDefaults. Android uses SecureStore, and there is nothing to migrate.

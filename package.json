@@ -2,6 +2,11 @@
   "name": "sunlit",
   "version": "1.0.0",
   "main": "index.js",
+  "expo": {
+    "autolinking": {
+      "nativeModulesDir": "./src/platform/modules"
+    }
+  },
   "scripts": {
     "start": "expo start --dev-client",
     "android": "expo run:android",

@@ -1,6 +1,7 @@
 import { describe, expect, it, mock } from 'bun:test';
 
 import { create_place_search_store } from './createPlaceSearchStore';
+import { normalize_photon_features } from './models/places';
 
 const ORIGIN = { latitude: 45.5231, longitude: -122.6765 };
 function feature(name, latitude, longitude) {
@@ -12,6 +13,7 @@ const ELEMENTS = [feature('Coava Coffee', 45.5232, -122.6766), feature('Lardo', 
 function build_store(overrides = {}) {
   const dependencies = {
     get_location: mock(async () => ORIGIN),
+    normalize_places: normalize_photon_features,
     fetch_nearby: mock(async () => ELEMENTS),
     search_places: mock(async () => [feature('Powell’s City of Books', 45.5231, -122.6813)]),
     ...overrides,

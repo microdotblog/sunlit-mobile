@@ -5,9 +5,9 @@ import { observer } from 'mobx-react';
 
 import CheckInRow from '../components/CheckInRow';
 import { LoadingState, MessageState } from '../components/ListStates';
-import OsmAttribution from '../components/OsmAttribution';
 import { use_scroll_to_top_title } from '../navigation/headers';
 import Icon from '../platform/Icon';
+import { MapAttribution } from '../platform/PlaceMap';
 import AppStore from '../stores/App';
 import Places from '../stores/Places';
 import { use_theme } from '../theme/theme';
@@ -16,6 +16,7 @@ function PlacesScreen({ navigation }) {
   const theme = use_theme();
   const list_ref = React.useRef(null);
   const check_ins = Places.check_ins;
+  const show_attribution = MapAttribution && check_ins.length > 0;
 
   useScrollToTop(list_ref);
   use_scroll_to_top_title(navigation, 'Places', list_ref);
@@ -79,13 +80,13 @@ function PlacesScreen({ navigation }) {
   return (
     <View style={styles.screen}>
       {render_body()}
-      {check_ins.length > 0 ? <OsmAttribution /> : null}
+      {show_attribution ? <MapAttribution /> : null}
       <Pressable
         accessibilityLabel="New check-in"
         accessibilityRole="button"
         android_ripple={{ color: 'rgba(255, 255, 255, 0.25)' }}
         onPress={() => navigation.navigate('CheckIn')}
-        style={[styles.fab, { backgroundColor: theme.colors.accent, bottom: check_ins.length > 0 ? 48 : 16 }]}
+        style={[styles.fab, { backgroundColor: theme.colors.accent, bottom: show_attribution ? 48 : 16 }]}
       >
         <Icon color={theme.colors.on_accent} name="add_location" size={26} />
       </Pressable>

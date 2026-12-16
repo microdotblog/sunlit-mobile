@@ -1,10 +1,10 @@
 import { applySnapshot, flow, types } from 'mobx-state-tree';
 
-import { filter_places, normalize_photon_features } from './models/places';
+import { filter_places, unique_places } from './models/places';
 
 export const MIN_SEARCH_LENGTH = 2;
 
-export function create_place_search_store({ get_location, fetch_nearby, search_places } = {}) {
+export function create_place_search_store({ get_location, fetch_nearby, search_places, normalize_places, cancel_search } = {}) {
   return types
     .model('PlaceSearch', {
       status: types.optional(types.enumeration('PlaceSearchStatus', ['idle', 'locating', 'loading', 'ready', 'error']), 'idle'),
@@ -23,6 +23,12 @@ export function create_place_search_store({ get_location, fetch_nearby, search_p
     .actions(self => ({
       start: flow(function* () {
         self.generation += 1;
+        self.search_token += 1;
+
+        if (self.origin) {
+          cancel_search?.();
+        }
+
         const generation = self.generation;
         applySnapshot(self, { status: 'locating' });
 
@@ -35,13 +41,13 @@ export function create_place_search_store({ get_location, fetch_nearby, search_p
 
           self.origin = origin;
           self.status = 'loading';
-          const features = yield fetch_nearby(origin);
+          const items = yield fetch_nearby(origin);
 
           if (generation !== self.generation) {
             return;
           }
 
-          self.places = normalize_photon_features(features, origin);
+          self.places = normalize_places(items, origin);
           self.status = 'ready';
         } catch (error) {
           if (generation === self.generation) {
@@ -53,21 +59,29 @@ export function create_place_search_store({ get_location, fetch_nearby, search_p
       }),
 
       set_query(query) {
+        if (query === self.query) {
+          return;
+        }
+
         self.query = query;
         self.search_token += 1;
+
+        if (self.is_searching && self.status !== 'loading') {
+          cancel_search?.();
+        }
 
         if (query.trim().length < MIN_SEARCH_LENGTH) {
           self.search_results = null;
           self.is_searching = false;
         } else {
-          self.is_searching = true;
+          self.is_searching = Boolean(self.origin);
         }
       },
 
       search: flow(function* () {
         const query = self.query.trim();
 
-        if (query.length < MIN_SEARCH_LENGTH || !self.origin) {
+        if (query.length < MIN_SEARCH_LENGTH || !self.origin || self.status === 'loading') {
           self.is_searching = false;
           return;
         }
@@ -77,17 +91,15 @@ export function create_place_search_store({ get_location, fetch_nearby, search_p
         self.is_searching = true;
 
         try {
-          const features = yield search_places({ query, ...self.origin });
+          const items = yield search_places({ query, ...self.origin });
 
           if (search_token !== self.search_token) {
             return;
           }
 
           const nearby_matches = filter_places(self.places, query);
-          const found = normalize_photon_features(features, self.origin);
-          const known_names = new Set(nearby_matches.map(place => place.name.toLowerCase()));
-
-          self.search_results = [...nearby_matches, ...found.filter(place => !known_names.has(place.name.toLowerCase()))];
+          const found = normalize_places(items, self.origin);
+          self.search_results = unique_places([...nearby_matches, ...found]);
         } catch (error) {
           if (search_token === self.search_token) {
             self.search_results = filter_places(self.places, query);
@@ -102,6 +114,11 @@ export function create_place_search_store({ get_location, fetch_nearby, search_p
       reset() {
         self.generation += 1;
         self.search_token += 1;
+
+        if (self.origin) {
+          cancel_search?.();
+        }
+
         applySnapshot(self, {});
       },
     }))

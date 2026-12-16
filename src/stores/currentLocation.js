@@ -6,7 +6,7 @@ const MAX_ACCURACY_METERS = 500;
 
 export const LOCATION_MESSAGES = {
   permission: 'Allow location access for Sunlit in Settings to find nearby places.',
-  approximate: 'Sunlit needs your precise location to find places near you. Turn on Precise location for Sunlit in Settings, or search for a place.',
+  approximate: 'Sunlit needs your precise location to find places near you. Turn on Precise Location for Sunlit in Settings.',
   services_off: 'Turn on location services to find nearby places.',
   unavailable: 'Unable to find your current location. Please try again.',
 };
@@ -28,7 +28,7 @@ export function create_location_reader(Location, { timeout_ms = LOCATION_TIMEOUT
       requiredAccuracy: MAX_ACCURACY_METERS,
     });
 
-    if (last_known) {
+    if (last_known && last_known.coords.accuracy >= 0) {
       return to_coordinate(last_known);
     }
 
@@ -43,6 +43,10 @@ export function create_location_reader(Location, { timeout_ms = LOCATION_TIMEOUT
 
       const services_enabled = await Location.hasServicesEnabledAsync().catch(() => true);
       throw location_error(services_enabled ? 'unavailable' : 'services_off');
+    }
+
+    if (position.coords.accuracy < 0) {
+      throw location_error('unavailable');
     }
 
     if (position.coords.accuracy > MAX_ACCURACY_METERS) {

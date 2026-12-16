@@ -3,6 +3,7 @@ import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { open_in_browser } from '../navigation/links';
 import ContextMenu from '../platform/ContextMenu';
+import { map_url_for_place } from '../platform/places';
 import AppStore from '../stores/App';
 import Places from '../stores/Places';
 import { use_theme } from '../theme/theme';
@@ -88,8 +89,7 @@ function build_actions(check_in) {
 }
 
 function open_map(check_in) {
-  const label = encodeURIComponent(check_in.name);
-  Linking.openURL(`geo:${check_in.latitude},${check_in.longitude}?q=${check_in.latitude},${check_in.longitude}(${label})`).catch(() => {
+  Linking.openURL(map_url_for_place(check_in)).catch(() => {
     open_in_browser(check_in.place_url);
   });
 }

@@ -3,11 +3,13 @@ import { ActivityIndicator, Alert, AppState, FlatList, Linking, Pressable, Style
 import { usePreventRemove } from '@react-navigation/native';
 import { observer } from 'mobx-react';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHeaderHeight } from '@react-navigation/elements';
 
 import { LoadingState, MessageState } from '../components/ListStates';
-import OsmAttribution from '../components/OsmAttribution';
+import MapThumbnail from '../components/MapThumbnail';
 import Icon from '../platform/Icon';
+import { MapAttribution, SHOW_SEARCH_MAPS } from '../platform/PlaceMap';
 import AppStore from '../stores/App';
 import Destinations from '../stores/Destinations';
 import { format_distance } from '../stores/models/places';
@@ -22,11 +24,13 @@ const SETTINGS_ERRORS = ['permission', 'approximate', 'services_off'];
 function CheckInScreen({ navigation }) {
   const theme = use_theme();
   const header_height = useHeaderHeight();
+  const insets = useSafeAreaInsets();
   const [note, set_note] = React.useState('');
   const [selected_place, set_selected_place] = React.useState(null);
   const [did_check_in, set_did_check_in] = React.useState(false);
   const places = PlaceSearch.visible_places();
   const visible_selection = places.find(place => place.id === selected_place?.id) || null;
+  const can_check_in = Boolean(visible_selection) && !PlaceSearch.is_searching;
 
   usePreventRemove(Places.is_posting, () => {});
 
@@ -54,7 +58,7 @@ function CheckInScreen({ navigation }) {
   }, []);
 
   React.useEffect(() => {
-    if (PlaceSearch.query.trim().length < MIN_SEARCH_LENGTH) {
+    if (!PlaceSearch.origin || PlaceSearch.status === 'loading' || PlaceSearch.query.trim().length < MIN_SEARCH_LENGTH) {
       return;
     }
 
@@ -65,11 +69,11 @@ function CheckInScreen({ navigation }) {
     return () => {
       clearTimeout(timeout_id);
     };
-  }, [PlaceSearch.query, PlaceSearch.origin]);
+  }, [PlaceSearch.query, PlaceSearch.origin, PlaceSearch.status]);
 
   React.useLayoutEffect(() => {
     navigation.setOptions({
-      headerRight: () => <CheckInButton is_enabled={Boolean(visible_selection)} on_press={post} />,
+      headerRight: () => <CheckInButton is_enabled={can_check_in} on_press={post} />,
     });
   });
 
@@ -113,15 +117,17 @@ function CheckInScreen({ navigation }) {
         ListHeaderComponent={
           <CheckInHeader navigation={navigation} note={note} on_change_note={set_note} />
         }
-        contentContainerStyle={places.length === 0 ? styles.empty : null}
+        contentContainerStyle={[places.length === 0 && styles.empty, !MapAttribution && { paddingBottom: insets.bottom }]}
         data={places}
+        initialNumToRender={8}
         keyExtractor={item => item.id}
         keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => (
           <PlaceRow is_selected={visible_selection?.id === item.id} on_press={() => set_selected_place(item)} place={item} />
         )}
+        windowSize={3}
       />
-      <OsmAttribution inset_bottom />
+      {MapAttribution ? <MapAttribution inset_bottom /> : null}
       {Places.is_posting ? (
         <View style={[styles.overlay, { backgroundColor: theme.colors.scrim }]}>
           <ActivityIndicator color="#FFFFFF" size="large" />
@@ -175,7 +181,6 @@ const CheckInHeader = observer(function CheckInHeader({ navigation, note, on_cha
         <TextInput
           autoCorrect={false}
           onChangeText={query => PlaceSearch.set_query(query)}
-          onSubmitEditing={() => PlaceSearch.search()}
           placeholder="Search nearby places"
           placeholderTextColor={theme.colors.ink_soft}
           returnKeyType="search"
@@ -200,7 +205,11 @@ function PlaceRow({ place, is_selected, on_press }) {
       onPress={on_press}
       style={[styles.place, { backgroundColor: is_selected ? theme.colors.accent_soft : theme.colors.canvas, borderBottomColor: theme.colors.line }]}
     >
-      <Icon color={is_selected ? theme.colors.accent : theme.colors.ink_soft} name="places" size={22} />
+      {SHOW_SEARCH_MAPS ? (
+        <MapThumbnail latitude={place.latitude} longitude={place.longitude} size={44} />
+      ) : (
+        <Icon color={is_selected ? theme.colors.accent : theme.colors.ink_soft} name="places" size={22} />
+      )}
       <View style={styles.place_copy}>
         <Text numberOfLines={1} style={[styles.place_name, { color: theme.colors.ink }]}>
           {place.name}

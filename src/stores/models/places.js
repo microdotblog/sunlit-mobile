@@ -17,22 +17,25 @@ export function published_date(delay_id, now = new Date()) {
 }
 
 export function normalize_photon_features(features = [], origin) {
-  const places = features
-    .map(feature => {
-      const properties = feature?.properties || {};
-      const [longitude, latitude] = feature?.geometry?.coordinates || [];
+  const places = features.map(feature => {
+    const properties = feature?.properties || {};
+    const [longitude, latitude] = feature?.geometry?.coordinates || [];
 
-      return build_place({
-        name: properties.name,
-        address: join_parts([join_parts([properties.housenumber, properties.street], ' '), properties.city], ', '),
-        latitude: Number(latitude),
-        longitude: Number(longitude),
-        origin,
-      });
-    })
-    .filter(Boolean);
+    return {
+      name: properties.name,
+      address: join_parts([join_parts([properties.housenumber, properties.street], ' '), properties.city], ', '),
+      latitude: Number(latitude),
+      longitude: Number(longitude),
+    };
+  });
 
-  return sort_and_dedupe(places);
+  return normalize_places(places, origin);
+}
+
+export function normalize_places(items = [], origin) {
+  const places = items.map(item => build_place(item, origin)).filter(Boolean);
+  places.sort((left, right) => left.distance - right.distance || left.name.localeCompare(right.name));
+  return unique_places(places);
 }
 
 export function filter_places(places, query = '') {
@@ -153,7 +156,7 @@ function find_venue(properties) {
   return null;
 }
 
-function build_place({ name, address = '', latitude, longitude, origin }) {
+function build_place({ name, address = '', latitude, longitude }, origin) {
   const trimmed_name = `${name || ''}`.trim();
 
   if (!trimmed_name || !is_coordinate(latitude, longitude)) {
@@ -171,20 +174,18 @@ function build_place({ name, address = '', latitude, longitude, origin }) {
   };
 }
 
-function sort_and_dedupe(places) {
+export function unique_places(places) {
   const kept = [];
 
-  places
-    .sort((left, right) => left.distance - right.distance || left.name.localeCompare(right.name))
-    .forEach(place => {
-      const is_duplicate = kept.some(other => {
-        return other.name.toLowerCase() === place.name.toLowerCase() && distance_meters(other, place) < SAME_VENUE_METERS;
-      });
-
-      if (!is_duplicate) {
-        kept.push(place);
-      }
+  places.forEach(place => {
+    const is_duplicate = kept.some(other => {
+      return other.name.toLowerCase() === place.name.toLowerCase() && distance_meters(other, place) < SAME_VENUE_METERS;
     });
+
+    if (!is_duplicate) {
+      kept.push(place);
+    }
+  });
 
   return kept;
 }

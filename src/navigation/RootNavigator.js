@@ -5,6 +5,7 @@ import { observer } from 'mobx-react';
 
 import { compact_header, use_tab_header_height } from '../platform/headers';
 import Icon from '../platform/Icon';
+import { SHOW_PLACES_TAB } from '../platform/places';
 import AltTextScreen from '../screens/AltTextScreen';
 import CheckInDelayScreen from '../screens/CheckInDelayScreen';
 import CheckInScreen from '../screens/CheckInScreen';
@@ -26,8 +27,6 @@ import { use_theme } from '../theme/theme';
 import { AccountButton, HeaderIconButton } from './headers';
 import TabBar from './TabBar';
 import { TimelinePhoto } from './timelinePhoto';
-
-const SHOW_PLACES_TAB = false;
 
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
@@ -94,12 +93,12 @@ function RootNavigator() {
 
   return (
     <TimelinePhoto.Provider value={timeline_photo}>
-      <RootStack />
+      <RootStack show_places={SHOW_PLACES_TAB && Auth.is_signed_in()} />
     </TimelinePhoto.Provider>
   );
 }
 
-function RootStack() {
+function RootStack({ show_places }) {
   const theme = use_theme();
 
   return (
@@ -115,7 +114,7 @@ function RootStack() {
       <Stack.Screen component={ConversationScreen} name="Conversation" options={conversation_options} />
       <Stack.Screen component={ProfileScreen} name="Profile" />
       <Stack.Screen component={FollowingScreen} name="Following" options={{ title: 'Following' }} />
-      <Stack.Screen component={SettingsScreen} initialParams={{ show_places: SHOW_PLACES_TAB }} name="Settings" />
+      <Stack.Screen component={SettingsScreen} name="Settings" />
       <Stack.Screen
         component={ComposerScreen}
         name="Composer"
@@ -126,16 +125,20 @@ function RootStack() {
         })}
       />
       <Stack.Screen component={AltTextScreen} name="AltText" options={{ presentation: 'modal', title: 'Description' }} />
-      <Stack.Screen
-        component={CheckInScreen}
-        name="CheckIn"
-        options={({ navigation }) => ({
-          headerLeft: () => <HeaderIconButton icon="close" label="Close" on_press={() => navigation.goBack()} />,
-          presentation: 'fullScreenModal',
-          title: 'New check-in',
-        })}
-      />
-      <Stack.Screen component={CheckInDelayScreen} name="CheckInDelay" options={{ presentation: 'modal', title: 'Schedule check-ins' }} />
+      {show_places ? (
+        <Stack.Group>
+          <Stack.Screen
+            component={CheckInScreen}
+            name="CheckIn"
+            options={({ navigation }) => ({
+              headerLeft: () => <HeaderIconButton icon="close" label="Close" on_press={() => navigation.goBack()} />,
+              presentation: 'fullScreenModal',
+              title: 'New check-in',
+            })}
+          />
+          <Stack.Screen component={CheckInDelayScreen} name="CheckInDelay" options={{ presentation: 'modal', title: 'Schedule check-ins' }} />
+        </Stack.Group>
+      ) : null}
       <Stack.Screen component={DestinationsScreen} name="Destinations" options={{ presentation: 'modal', title: 'Post to' }} />
       <Stack.Screen component={ExternalBlogScreen} name="ExternalBlog" options={{ title: 'Add external blog' }} />
       <Stack.Screen component={UploadsScreen} name="Uploads" options={{ title: 'Micro.blog uploads' }} />
