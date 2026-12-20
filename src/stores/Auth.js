@@ -10,6 +10,7 @@ import {
   is_micro_blog_callback_url,
   verify_micro_blog_token,
 } from '../api/MicroBlogAuth';
+import { legacy_session } from '../platform/sessionStorage';
 import Tokens from './Tokens';
 import { create_auth_store } from './createAuthStore';
 
@@ -28,6 +29,7 @@ const Auth = create_auth_store({
   },
   get_micro_blog_redirect_uri,
   is_micro_blog_callback_url,
+  legacy_session,
   open_auth_session(auth_url, redirect_uri) {
     return WebBrowser.openAuthSessionAsync(auth_url, redirect_uri);
   },

@@ -1,8 +1,34 @@
-import { describe, expect, it, mock } from 'bun:test';
+import { afterEach, describe, expect, it, mock } from 'bun:test';
 
 mock.module('expo-auth-session', () => ({ makeRedirectUri: () => 'sunlit://auth/callback' }));
 
-const { build_micro_blog_auth_url, extract_micro_blog_callback_params, is_micro_blog_callback_url } = await import('./MicroBlogAuth');
+const { build_micro_blog_auth_url, extract_micro_blog_callback_params, is_micro_blog_callback_url, verify_micro_blog_token } = await import('./MicroBlogAuth');
+
+describe('verify_micro_blog_token', () => {
+  const original_fetch = globalThis.fetch;
+
+  afterEach(() => {
+    globalThis.fetch = original_fetch;
+  });
+
+  it('recognizes a revoked token even when account/verify returns HTTP 200', async () => {
+    globalThis.fetch = mock(async () => Response.json({ error: 'App token was not valid.' }));
+    await expect(verify_micro_blog_token('revoked')).rejects.toMatchObject({ status: 401 });
+  });
+
+  it('treats incomplete responses as retryable', async () => {
+    for (const payload of [{}, { username: ' ' }, { error: 'Temporarily unavailable' }]) {
+      globalThis.fetch = mock(async () => Response.json(payload));
+      await expect(verify_micro_blog_token('saved')).rejects.toMatchObject({ status: null });
+    }
+  });
+
+  it('returns the verified profile and rotated token', async () => {
+    const payload = { username: 'jean', token: 'replacement' };
+    globalThis.fetch = mock(async () => Response.json(payload));
+    await expect(verify_micro_blog_token('saved')).resolves.toEqual(payload);
+  });
+});
 
 describe('is_micro_blog_callback_url', () => {
   it('accepts the Sunlit callback', () => {

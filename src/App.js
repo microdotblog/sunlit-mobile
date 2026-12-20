@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MessageState } from './components/ListStates';
 import PushHandler from './components/PushHandler';
 import ShareIntentHandler from './components/ShareIntentHandler';
 import { linking } from './navigation/linking';
@@ -15,6 +16,7 @@ import RootNavigator from './navigation/RootNavigator';
 import { AppStatusBar } from './platform/StatusBar';
 import Activity from './stores/Activity';
 import AppStore from './stores/App';
+import Auth from './stores/Auth';
 import { build_navigation_theme, use_theme } from './theme/theme';
 import { update_widgets } from './widget/updateWidgets';
 
@@ -51,9 +53,18 @@ function App() {
         <SafeAreaProvider>
           <KeyboardProvider>
             <AppStatusBar style={theme.is_dark ? 'light' : 'dark'} />
-            {AppStore.is_hydrating ? (
+            {AppStore.is_hydrating || Auth.is_storage_unavailable ? (
               <View style={[styles.loading, { backgroundColor: theme.colors.canvas }]}>
-                <ActivityIndicator color={theme.colors.accent} size="large" />
+                {AppStore.is_hydrating ? (
+                  <ActivityIndicator color={theme.colors.accent} size="large" />
+                ) : (
+                  <MessageState
+                    title="Couldn’t access your saved session"
+                    message="Make sure your device is unlocked and try again."
+                    action_title="Try again"
+                    on_action={() => AppStore.start()}
+                  />
+                )}
               </View>
             ) : (
               <NavigationContainer

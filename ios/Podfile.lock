@@ -2398,6 +2398,8 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
+  - SunlitLegacySession (1.0.0):
+    - ExpoModulesCore
   - SunlitMaps (1.0.0):
     - ExpoModulesCore
   - TOCropViewController (2.8.0)
@@ -2516,6 +2518,7 @@ DEPENDENCIES:
   - RNReanimated (from `../node_modules/react-native-reanimated`)
   - RNScreens (from `../node_modules/react-native-screens`)
   - RNWorklets (from `../node_modules/react-native-worklets`)
+  - SunlitLegacySession (from `../src/platform/modules/sunlit-legacy-session/ios`)
   - SunlitMaps (from `../src/platform/modules/sunlit-maps/ios`)
   - Yoga (from `../node_modules/react-native/ReactCommon/yoga`)
 
@@ -2747,6 +2750,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-screens"
   RNWorklets:
     :path: "../node_modules/react-native-worklets"
+  SunlitLegacySession:
+    :path: "../src/platform/modules/sunlit-legacy-session/ios"
   SunlitMaps:
     :path: "../src/platform/modules/sunlit-maps/ios"
   Yoga:
@@ -2864,10 +2869,11 @@ SPEC CHECKSUMS:
   RNReanimated: fcf6a8cdd698fb09a811a8d6c5bcfe36575d965d
   RNScreens: 7118cd7715c226856125b5bece3c4d9abec90356
   RNWorklets: 43af89f696342f91118a2f1f3a879056e2f47331
+  SunlitLegacySession: 661944364be117891a2885102465702e89336978
   SunlitMaps: 97c66a4bd9e5e608a2040e7b5896d0f846db6487
   TOCropViewController: 797deaf39c90e6e9ddd848d88817f6b9a8a09888
   Yoga: 18b74b3ade30bebc1904004dfaceae1dd02a330a
 
 PODFILE CHECKSUM: 971921415b419897b97ba7e6913f6db2252cbfef
 
-COCOAPODS: 1.16.2
+COCOAPODS: 1.17.0

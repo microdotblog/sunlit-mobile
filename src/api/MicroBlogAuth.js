@@ -111,5 +111,14 @@ export async function verify_micro_blog_token(token = '') {
     throw create_request_error('Micro.blog verify failed.', response.status);
   }
 
-  return response.json();
+  const payload = await response.json();
+  if (payload?.error === 'App token was not valid.') {
+    throw create_request_error('Invalid Micro.blog token.', 401);
+  }
+
+  if (payload?.error || typeof payload?.username !== 'string' || !payload.username.trim()) {
+    throw create_request_error('Micro.blog verification was incomplete.');
+  }
+
+  return payload;
 }

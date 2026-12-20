@@ -12,13 +12,18 @@ export function create_auth_store({
   get_initial_url,
   get_micro_blog_redirect_uri,
   is_micro_blog_callback_url,
+  legacy_session = null,
   open_auth_session,
   tokens,
   verify_micro_blog_token,
 } = {}) {
+  let session_generation = 0;
+
   return types
     .model('Auth', {
       is_hydrating: types.optional(types.boolean, false),
+      is_storage_unavailable: types.optional(types.boolean, false),
+      can_retry_session: types.optional(types.boolean, false),
       is_signing_in: types.optional(types.boolean, false),
       loading_phase: types.optional(types.string, 'idle'),
       error_message: types.maybeNull(types.string),
@@ -68,15 +73,22 @@ export function create_auth_store({
       }),
 
       hydrate: flow(function* () {
-        if (self.is_hydrating) {
+        if (self.is_loading()) {
           return;
         }
 
+        const generation = session_generation;
         self.is_hydrating = true;
         self.clear_error();
 
         try {
-          yield tokens.hydrate();
+          const storage_state = yield tokens.hydrate(self.can_retry_session);
+          self.can_retry_session = false;
+
+          self.is_storage_unavailable = Boolean(legacy_session && storage_state === 'unavailable');
+          if (self.is_storage_unavailable) {
+            return;
+          }
 
           const initial_url = yield get_initial_url();
           if (self.can_handle_auth_callback(initial_url) && tokens.has_pending_oauth_state()) {
@@ -87,6 +99,9 @@ export function create_auth_store({
           const stored_token = tokens.get_user_token();
           if (!stored_token) {
             self.clear_session_data();
+            if (legacy_session && storage_state === 'missing' && !tokens.has_pending_oauth_state()) {
+              yield self.import_legacy_session(generation);
+            }
             return;
           }
 
@@ -95,6 +110,10 @@ export function create_auth_store({
           try {
             self.set_loading_phase('verifying');
             const verify_payload = yield verify_micro_blog_token(stored_token);
+            if (generation !== session_generation) {
+              return;
+            }
+
             yield self.store_verified_token(stored_token, verify_payload);
             yield self.remember_session(null, verify_payload);
           } catch (error) {
@@ -105,6 +124,65 @@ export function create_auth_store({
         } finally {
           self.is_hydrating = false;
           self.set_loading_phase();
+        }
+      }),
+
+      import_legacy_session: flow(function* (generation) {
+        try {
+          const token = (yield legacy_session.readToken())?.trim();
+          if (!token || generation !== session_generation) {
+            return;
+          }
+
+          self.set_loading_phase('verifying');
+          const payload = yield verify_micro_blog_token(token);
+          if (generation !== session_generation) {
+            return;
+          }
+
+          const profile = normalize_session(null, payload);
+          const verified_token = verified_token_value(token, payload);
+          try {
+            yield tokens.import_session(verified_token, profile);
+          } catch (error) {
+            if (verified_token !== token) {
+              yield legacy_session.keepReplacementToken(verified_token);
+            }
+            throw error;
+          }
+
+          if (generation === session_generation) {
+            self.apply_profile(profile);
+            yield self.finish_legacy_migration();
+          } else {
+            yield tokens.clear_all();
+          }
+        } catch (error) {
+          if (generation !== session_generation) {
+            return;
+          }
+
+          if (is_auth_error(error)) {
+            yield self.clear_invalid_session(SESSION_EXPIRED_MESSAGE);
+          } else {
+            self.offer_session_retry();
+          }
+        }
+      }),
+
+      offer_session_retry() {
+        self.can_retry_session = true;
+        self.set_error('Sunlit could not restore your session. Please try again.');
+      },
+
+      finish_legacy_migration: flow(function* () {
+        self.can_retry_session = false;
+        if (legacy_session) {
+          try {
+            yield legacy_session.finishMigration();
+          } catch {
+            return;
+          }
         }
       }),
 
@@ -173,6 +251,7 @@ export function create_auth_store({
           const verify_payload = yield verify_micro_blog_token(trimmed_token);
           yield self.store_verified_token(trimmed_token, verify_payload);
           yield self.remember_session(null, verify_payload);
+          yield self.finish_legacy_migration();
           return true;
         } catch (error) {
           yield tokens.clear_user_token();
@@ -216,6 +295,7 @@ export function create_auth_store({
           }
 
           yield tokens.set_user_token(access_token);
+          yield self.finish_legacy_migration();
           self.apply_session_payloads(token_payload, null);
 
           try {
@@ -240,7 +320,7 @@ export function create_auth_store({
       }),
 
       store_verified_token: flow(function* (token, verify_payload) {
-        const verified_token = `${verify_payload?.token || ''}`.trim() || token;
+        const verified_token = verified_token_value(token, verify_payload);
 
         if (verified_token !== tokens.get_user_token()) {
           yield tokens.set_user_token(verified_token);
@@ -248,13 +328,13 @@ export function create_auth_store({
       }),
 
       clear_invalid_session: flow(function* (message = null) {
-        yield tokens.clear_all();
-        self.clear_session_data();
+        yield self.sign_out();
         self.set_error(message);
-        self.set_loading_phase();
       }),
 
       sign_out: flow(function* () {
+        session_generation += 1;
+        yield self.finish_legacy_migration();
         yield tokens.clear_all();
         self.clear_session_data();
         self.clear_error();
@@ -293,6 +373,10 @@ export function create_auth_store({
       },
     }))
     .create();
+}
+
+function verified_token_value(token, payload) {
+  return payload?.token?.trim() || token;
 }
 
 export function normalize_session(token_payload = null, verify_payload = null) {

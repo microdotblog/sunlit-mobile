@@ -1,9 +1,15 @@
 import { applySnapshot, flow, types } from 'mobx-state-tree';
 import * as SecureStore from 'expo-secure-store';
 
+import { token_storage_options } from '../platform/sessionStorage';
+
 const TOKENS_STORAGE_KEY = 'Tokens';
 
-const Tokens = types
+function save_tokens(snapshot) {
+  return SecureStore.setItemAsync(TOKENS_STORAGE_KEY, JSON.stringify(snapshot), token_storage_options);
+}
+
+export const TokensStore = types
   .model('Tokens', {
     user_token: types.maybeNull(types.string),
     pending_oauth_state: types.maybeNull(types.string),
@@ -15,22 +21,31 @@ const Tokens = types
   .actions(self => ({
     hydrate: flow(function* (force = false) {
       if (self.did_hydrate && !force) {
-        return;
+        return 'loaded';
+      }
+
+      let data;
+      try {
+        data = yield SecureStore.getItemAsync(TOKENS_STORAGE_KEY);
+      } catch {
+        self.did_hydrate = false;
+        return 'unavailable';
       }
 
       try {
-        const data = yield SecureStore.getItemAsync(TOKENS_STORAGE_KEY);
-
-        if (data) {
-          applySnapshot(self, JSON.parse(data));
-        } else {
-          applySnapshot(self, {});
-        }
-      } catch (error) {
+        applySnapshot(self, data === null ? {} : JSON.parse(data));
+      } catch {
         applySnapshot(self, {});
       }
 
       self.did_hydrate = true;
+      return data === null ? 'missing' : 'loaded';
+    }),
+
+    import_session: flow(function* (user_token, profile) {
+      const snapshot = { user_token, pending_oauth_state: null, profile };
+      yield save_tokens(snapshot);
+      applySnapshot(self, snapshot);
     }),
 
     persist: flow(function* () {
@@ -45,7 +60,7 @@ const Tokens = types
         return;
       }
 
-      yield SecureStore.setItemAsync(TOKENS_STORAGE_KEY, JSON.stringify(snapshot));
+      yield save_tokens(snapshot);
     }),
 
     set_user_token: flow(function* (token = '') {
@@ -103,7 +118,6 @@ const Tokens = types
     has_pending_oauth_state() {
       return self.get_pending_oauth_state().length > 0;
     },
-  }))
-  .create();
+  }));
 
-export default Tokens;
+export default TokensStore.create();

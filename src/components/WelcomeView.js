@@ -92,6 +92,15 @@ function WelcomeView() {
               </Text>
             ) : null}
 
+            {Auth.can_retry_session ? (
+              <PrimaryButton
+                is_loading={is_signing_in}
+                label="Retry restoring session"
+                on_press={() => Auth.hydrate()}
+                theme={theme}
+              />
+            ) : null}
+
             <PrimaryButton
               accessibilityHint="Long press to sign in with an app token."
               is_loading={is_signing_in}

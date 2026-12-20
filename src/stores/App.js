@@ -22,7 +22,7 @@ const AppStore = types
   }))
   .actions(self => ({
     start: flow(function* () {
-      if (self.did_start) {
+      if (self.did_start && (self.is_hydrating || !Auth.is_storage_unavailable)) {
         return;
       }
 
@@ -37,7 +37,7 @@ const AppStore = types
         yield Places.hydrate();
         yield Auth.hydrate();
 
-        if (!Auth.is_signed_in()) {
+        if (!Auth.is_signed_in() && !Auth.is_storage_unavailable) {
           yield Session.reset_stores();
         }
       } finally {
