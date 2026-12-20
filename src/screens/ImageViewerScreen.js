@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StatusBar, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { observer } from 'mobx-react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,6 +8,7 @@ import PostMediaItem from '../components/PostMediaItem';
 import { perform_post_action } from '../components/postActions';
 import ZoomablePage from '../components/ZoomablePage';
 import Icon from '../platform/Icon';
+import { ViewerStatusBar } from '../platform/StatusBar';
 import Auth from '../stores/Auth';
 import Posts from '../stores/Posts';
 
@@ -71,7 +72,7 @@ function ImageViewerScreen({ navigation, route }) {
 
   return (
     <View style={styles.screen}>
-      <StatusBar hidden={!is_overlay_visible} />
+      <ViewerStatusBar hidden={!is_overlay_visible} />
       <MediaPager
         is_zoomed={is_zoomed}
         key={width}

@@ -2,7 +2,6 @@ import React from 'react';
 import { ActivityIndicator, AppState, Platform, StyleSheet, Text, View } from 'react-native';
 import { createNavigationContainerRef, NavigationContainer } from '@react-navigation/native';
 import { ShareIntentProvider } from 'expo-share-intent';
-import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
 import { observer } from 'mobx-react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -13,6 +12,7 @@ import PushHandler from './components/PushHandler';
 import ShareIntentHandler from './components/ShareIntentHandler';
 import { linking } from './navigation/linking';
 import RootNavigator from './navigation/RootNavigator';
+import { AppStatusBar } from './platform/StatusBar';
 import Activity from './stores/Activity';
 import AppStore from './stores/App';
 import { build_navigation_theme, use_theme } from './theme/theme';
@@ -50,7 +50,7 @@ function App() {
       <GestureHandlerRootView style={styles.root}>
         <SafeAreaProvider>
           <KeyboardProvider>
-            <StatusBar style={theme.is_dark ? 'light' : 'dark'} />
+            <AppStatusBar style={theme.is_dark ? 'light' : 'dark'} />
             {AppStore.is_hydrating ? (
               <View style={[styles.loading, { backgroundColor: theme.colors.canvas }]}>
                 <ActivityIndicator color={theme.colors.accent} size="large" />

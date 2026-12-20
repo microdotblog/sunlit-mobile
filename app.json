@@ -15,7 +15,8 @@
         "expo-build-properties",
         {
           "ios": {
-            "deploymentTarget": "16.4"
+            "deploymentTarget": "16.4",
+            "enableSceneSupport": true
           }
         }
       ],
@@ -99,6 +100,9 @@
     },
     "ios": {
       "bundleIdentifier": "blog.micro.sunlit",
+      "infoPlist": {
+        "UIViewControllerBasedStatusBarAppearance": true
+      },
       "supportsTablet": true
     }
   }
