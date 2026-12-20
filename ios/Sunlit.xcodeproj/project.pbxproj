@@ -8,28 +8,64 @@
 
 /* Begin PBXBuildFile section */
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		209037733A0403DCBDBEF509 /* SharedMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3A503F234031A41A5919020 /* SharedMedia.swift */; };
 		2ECD08856CCFC28D3D4A999D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 73943157FFDCE9BBE9F228B1 /* PrivacyInfo.xcprivacy */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
+		7A81E06DB3ACA36D0010E763 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F882E8F9E119E1B02AF1B68A /* ShareViewController.swift */; };
 		89F03449D807AE89E3F7693A /* libPods-Sunlit.a in Frameworks */ = {isa = PBXBuildFile; fileRef = BA4ABD854DAAF9B044090661 /* libPods-Sunlit.a */; };
+		91A4251E510B0FCB9B6B9F43 /* ShareMarkup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25AF955A5F2AD099A346082C /* ShareMarkup.swift */; };
+		939EDC9190871825092AFDFC /* SharePublishing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FD486E325974C0BC70D856D /* SharePublishing.swift */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
+		BEE58E9C71F0DEAFAA88DFDD /* SunlitShare.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 243EF18EEA52F7FF0F7D6576 /* SunlitShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E4D0DB3A9E44866572525994 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A233EA7DAC29A519E13CA29C /* ExpoModulesProvider.swift */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C482C115DEC02E98225664CA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9AC57473CF2A2EFC3E7AE0CC;
+			remoteInfo = SunlitShare;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		539BD169B24AECC9C0C819B1 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BEE58E9C71F0DEAFAA88DFDD /* SunlitShare.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		13B07F961A680F5B00A75B9A /* Sunlit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Sunlit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = Sunlit/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = Sunlit/Info.plist; sourceTree = "<group>"; };
+		243EF18EEA52F7FF0F7D6576 /* SunlitShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SunlitShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		25AF955A5F2AD099A346082C /* ShareMarkup.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareMarkup.swift; sourceTree = "<group>"; };
+		49BDB5C21FD2FD73621326ED /* Share.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Share.entitlements; sourceTree = "<group>"; };
+		5FD486E325974C0BC70D856D /* SharePublishing.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SharePublishing.swift; sourceTree = "<group>"; };
 		73943157FFDCE9BBE9F228B1 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = Sunlit/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		764B3A7C2F334D6AE3D0BB43 /* Pods-Sunlit.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Sunlit.release.xcconfig"; path = "Target Support Files/Pods-Sunlit/Pods-Sunlit.release.xcconfig"; sourceTree = "<group>"; };
+		83F5260B058C5D09AC9CD944 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		88858D6B64A46FB752CB409C /* Pods-Sunlit.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Sunlit.debug.xcconfig"; path = "Target Support Files/Pods-Sunlit/Pods-Sunlit.debug.xcconfig"; sourceTree = "<group>"; };
 		A233EA7DAC29A519E13CA29C /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-Sunlit/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = Sunlit/SplashScreen.storyboard; sourceTree = "<group>"; };
 		BA4ABD854DAAF9B044090661 /* libPods-Sunlit.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Sunlit.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
+		C3A503F234031A41A5919020 /* SharedMedia.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SharedMedia.swift; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = Sunlit/AppDelegate.swift; sourceTree = "<group>"; };
 		F11748442D0722820044C1D9 /* Sunlit-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "Sunlit-Bridging-Header.h"; path = "Sunlit/Sunlit-Bridging-Header.h"; sourceTree = "<group>"; };
+		F882E8F9E119E1B02AF1B68A /* ShareViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -38,6 +74,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				89F03449D807AE89E3F7693A /* libPods-Sunlit.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8480904B1AB51C2B3FBC491C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -75,6 +118,20 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		542D2481D54EB19AA3B1D70A /* SunlitShare */ = {
+			isa = PBXGroup;
+			children = (
+				83F5260B058C5D09AC9CD944 /* Info.plist */,
+				49BDB5C21FD2FD73621326ED /* Share.entitlements */,
+				F882E8F9E119E1B02AF1B68A /* ShareViewController.swift */,
+				C3A503F234031A41A5919020 /* SharedMedia.swift */,
+				5FD486E325974C0BC70D856D /* SharePublishing.swift */,
+				25AF955A5F2AD099A346082C /* ShareMarkup.swift */,
+			);
+			name = SunlitShare;
+			path = ../src/platform/share/ios;
+			sourceTree = "<group>";
+		};
 		7B136272B9B0C86A840F19DF /* ExpoModulesProviders */ = {
 			isa = PBXGroup;
 			children = (
@@ -99,6 +156,7 @@
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				97D313F393DE15A95FD02485 /* Pods */,
 				7B136272B9B0C86A840F19DF /* ExpoModulesProviders */,
+				542D2481D54EB19AA3B1D70A /* SunlitShare */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -109,6 +167,7 @@
 			isa = PBXGroup;
 			children = (
 				13B07F961A680F5B00A75B9A /* Sunlit.app */,
+				243EF18EEA52F7FF0F7D6576 /* SunlitShare.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -143,6 +202,7 @@
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
+				539BD169B24AECC9C0C819B1 /* Embed App Extensions */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */,
 				36DD36BD4079175D3E42E55E /* [CP] Embed Pods Frameworks */,
@@ -150,11 +210,29 @@
 			buildRules = (
 			);
 			dependencies = (
+				38A32A35CA518C7EB2222A3A /* PBXTargetDependency */,
 			);
 			name = Sunlit;
 			productName = Sunlit;
 			productReference = 13B07F961A680F5B00A75B9A /* Sunlit.app */;
 			productType = "com.apple.product-type.application";
+		};
+		9AC57473CF2A2EFC3E7AE0CC /* SunlitShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 81D86BC1BE5AF1A50B33E39D /* Build configuration list for PBXNativeTarget "SunlitShare" */;
+			buildPhases = (
+				4A439401CCC9F37693B4F3BD /* Sources */,
+				8480904B1AB51C2B3FBC491C /* Frameworks */,
+				53CDEDF4E72F616180E219B6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SunlitShare;
+			productName = SunlitShare;
+			productReference = 243EF18EEA52F7FF0F7D6576 /* SunlitShare.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -183,6 +261,7 @@
 			projectRoot = "";
 			targets = (
 				13B07F861A680F5B00A75B9A /* Sunlit */,
+				9AC57473CF2A2EFC3E7AE0CC /* SunlitShare */,
 			);
 		};
 /* End PBXProject section */
@@ -196,6 +275,13 @@
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
 				2ECD08856CCFC28D3D4A999D /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		53CDEDF4E72F616180E219B6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -367,7 +453,27 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4A439401CCC9F37693B4F3BD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A81E06DB3ACA36D0010E763 /* ShareViewController.swift in Sources */,
+				209037733A0403DCBDBEF509 /* SharedMedia.swift in Sources */,
+				939EDC9190871825092AFDFC /* SharePublishing.swift in Sources */,
+				91A4251E510B0FCB9B6B9F43 /* ShareMarkup.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		38A32A35CA518C7EB2222A3A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = SunlitShare;
+			target = 9AC57473CF2A2EFC3E7AE0CC /* SunlitShare */;
+			targetProxy = C482C115DEC02E98225664CA /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
@@ -377,7 +483,6 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Sunlit/Sunlit.entitlements;
-				CURRENT_PROJECT_VERSION = 551;
 				DEVELOPMENT_TEAM = 3F9MDJ6K4E;
 				ENABLE_BITCODE = NO;
 				GCC_PREPROCESSOR_DEFINITIONS = (
@@ -391,7 +496,6 @@
 					"@executable_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.4;
-				MARKETING_VERSION = 4.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -415,7 +519,6 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Sunlit/Sunlit.entitlements;
-				CURRENT_PROJECT_VERSION = 551;
 				DEVELOPMENT_TEAM = 3F9MDJ6K4E;
 				INFOPLIST_FILE = Sunlit/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
@@ -424,7 +527,6 @@
 					"@executable_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.4;
-				MARKETING_VERSION = 4.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -437,6 +539,27 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		1DEC4B5E871BF2BC7C081071 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ../src/platform/share/ios/Share.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 3F9MDJ6K4E;
+				INFOPLIST_FILE = ../src/platform/share/ios/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = blog.micro.sunlit.sharing;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -470,6 +593,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 551;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
@@ -493,6 +617,7 @@
 					"$(inherited)",
 				);
 				LIBRARY_SEARCH_PATHS = "$(SDKROOT)/usr/lib/swift\"$(inherited)\"";
+				MARKETING_VERSION = 4.1;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_CFLAGS = (
@@ -542,6 +667,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				COPY_PHASE_STRIP = YES;
+				CURRENT_PROJECT_VERSION = 551;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
@@ -558,6 +684,7 @@
 					"$(inherited)",
 				);
 				LIBRARY_SEARCH_PATHS = "$(SDKROOT)/usr/lib/swift\"$(inherited)\"";
+				MARKETING_VERSION = 4.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				OTHER_CFLAGS = (
 					"$(inherited)",
@@ -576,6 +703,28 @@
 			};
 			name = Release;
 		};
+		C432DFA4CF23010EBBDC691B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ../src/platform/share/ios/Share.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 3F9MDJ6K4E;
+				INFOPLIST_FILE = ../src/platform/share/ios/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = blog.micro.sunlit.sharing;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -584,6 +733,15 @@
 			buildConfigurations = (
 				13B07F941A680F5B00A75B9A /* Debug */,
 				13B07F951A680F5B00A75B9A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		81D86BC1BE5AF1A50B33E39D /* Build configuration list for PBXNativeTarget "SunlitShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1DEC4B5E871BF2BC7C081071 /* Release */,
+				C432DFA4CF23010EBBDC691B /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

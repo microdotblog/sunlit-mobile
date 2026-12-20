@@ -54,7 +54,9 @@ Verified on the Pixel 7 emulator: the Places tab, the location permission prompt
 
 Verified on the Pixel 7 emulator: sharing an image URL from another app opens the composer with the photo, and an unreadable share shows a toast instead of crashing. Not yet tried on a device: sharing several photos or a video from Photos, and the widget itself (it needs to be added from the launcher).
 
-iOS keeps its own share extension and widget, so the Android ones are switched off on iOS (`disableIOS`).
+The iOS app embeds `SunlitShare` (`blog.micro.sunlit.sharing`) from `src/platform/share/ios`. Keep `disableIOS` on the Android share plugin. The extension composes and publishes inside the share sheet, using the main app’s Expo SecureStore keychain entries. Open Sunlit once after upgrading from the Swift app to migrate the session.
+
+Run the offline share checks on macOS with `xcrun swiftc src/platform/share/ios/Share{Markup,Publishing}.swift src/platform/share/tests/main.swift -o /tmp/sunlit-share-tests && /tmp/sunlit-share-tests`. For a device check, share photos from Photos, confirm the blog, add alt text, and cancel.
 
 ## Milestone 5: External blogs
 
