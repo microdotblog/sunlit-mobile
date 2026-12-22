@@ -4,7 +4,6 @@ import { observer } from 'mobx-react';
 
 import ContextMenu from '../platform/ContextMenu';
 import Icon from '../platform/Icon';
-import { TabOverlay } from '../platform/tabs';
 import AppStore from '../stores/App';
 import Auth from '../stores/Auth';
 import Composer from '../stores/Composer';
@@ -17,7 +16,7 @@ const ACTIONS = [
   { id: 'uploads', title: 'Micro.blog uploads' },
 ];
 
-function ComposeButton({ navigation }) {
+function ComposeButton({ navigation, in_header = false }) {
   const theme = use_theme();
 
   if (!Auth.is_signed_in()) {
@@ -61,26 +60,38 @@ function ComposeButton({ navigation }) {
     }
   }
 
-  return (
-    <TabOverlay>
-      <View pointerEvents="box-none" style={styles.container}>
+  const button_props = {
+    accessibilityHint: 'Long press for more sources',
+    accessibilityLabel: 'New post',
+    accessibilityRole: 'button',
+    onPress: open_library,
+  };
+
+  if (in_header) {
+    return (
+      <Pressable {...button_props} hitSlop={8}>
         <ContextMenu actions={ACTIONS} on_action={handle_action}>
-          {({ open_menu }) => (
-            <Pressable
-              accessibilityHint="Long press for more sources"
-              accessibilityLabel="New post"
-              accessibilityRole="button"
-              android_ripple={{ borderless: false, color: 'rgba(255, 255, 255, 0.25)' }}
-              onLongPress={open_menu}
-              onPress={open_library}
-              style={[styles.fab, { backgroundColor: theme.colors.accent }]}
-            >
-              <Icon color={theme.colors.on_accent} name="compose" size={26} />
-            </Pressable>
-          )}
+          {() => <Icon color={theme.colors.ink} name="compose" scale_to_fit size={28} />}
         </ContextMenu>
-      </View>
-    </TabOverlay>
+      </Pressable>
+    );
+  }
+
+  return (
+    <View pointerEvents="box-none" style={styles.container}>
+      <ContextMenu actions={ACTIONS} on_action={handle_action}>
+        {({ open_menu }) => (
+          <Pressable
+            {...button_props}
+            android_ripple={{ borderless: false, color: 'rgba(255, 255, 255, 0.25)' }}
+            onLongPress={open_menu}
+            style={[styles.fab, { backgroundColor: theme.colors.accent }]}
+          >
+            <Icon color={theme.colors.on_accent} name="compose" size={26} />
+          </Pressable>
+        )}
+      </ContextMenu>
+    </View>
   );
 }
 

@@ -44,19 +44,21 @@ const Home = observer(function Home() {
   const header_height = use_tab_header_height();
   const is_signed_in = Auth.is_signed_in();
 
+  function screen_options({ navigation, route }) {
+    const account_button = is_signed_in ? () => <AccountButton navigation={navigation} /> : undefined;
+
+    return {
+      ...tab_options({ name: route.name, theme, navigation, account_button }),
+      headerShadowVisible: false,
+      headerStyle: {
+        backgroundColor: theme.colors.canvas,
+        height: route.name === 'Discover' ? undefined : header_height,
+      },
+    };
+  }
+
   return (
-    <Tabs.Navigator
-      {...tab_navigator_props}
-      screenOptions={({ navigation, route }) => ({
-        ...tab_options(route.name, theme),
-        headerRight: is_signed_in ? () => <AccountButton navigation={navigation} /> : undefined,
-        headerShadowVisible: false,
-        headerStyle: {
-          backgroundColor: theme.colors.canvas,
-          height: route.name === 'Discover' ? undefined : header_height,
-        },
-      })}
-    >
+    <Tabs.Navigator {...tab_navigator_props} screenOptions={screen_options}>
       <Tabs.Screen
         component={TimelineScreen}
         name="Timeline"
@@ -86,6 +88,7 @@ function RootStack({ show_places }) {
   return (
     <Stack.Navigator
       screenOptions={{
+        headerBackButtonDisplayMode: 'minimal',
         headerShadowVisible: false,
         headerStyle: { backgroundColor: theme.colors.canvas },
         headerTintColor: theme.colors.ink,

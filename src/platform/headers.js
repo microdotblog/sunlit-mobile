@@ -3,6 +3,8 @@ import { Platform, useWindowDimensions } from 'react-native';
 import { HeaderTitle } from '@react-navigation/elements';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+export const tab_actions_in_header = Platform.OS === 'ios';
+
 export function use_tab_header_height() {
   const { width, height } = useWindowDimensions();
   const { top } = useSafeAreaInsets();
@@ -19,10 +21,6 @@ export function use_tab_header_height() {
     return top + 56;
   }
 }
-
-export const tab_title_style = Platform.select({
-  ios: { fontSize: 22, fontWeight: '600' },
-});
 
 export function compact_header(title) {
   if (Platform.OS === 'android') {

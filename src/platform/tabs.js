@@ -10,8 +10,9 @@ export const tab_navigator_props = {
   tabBar: props => <TabBar {...props} />,
 };
 
-export function tab_options(name) {
+export function tab_options({ name, account_button }) {
   return {
+    headerRight: account_button,
     headerRightContainerStyle: { paddingRight: 16 },
     headerTitleAlign: 'left',
     tabBarIcon: ({ color }) => <Icon color={color} name={name.toLowerCase()} size={24} />,
@@ -20,8 +21,4 @@ export function tab_options(name) {
 
 export function use_tab_width() {
   return useWindowDimensions().width;
-}
-
-export function TabOverlay({ children }) {
-  return children;
 }

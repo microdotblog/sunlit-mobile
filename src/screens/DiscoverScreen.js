@@ -10,6 +10,7 @@ import PhotoTile from '../components/PhotoTile';
 import TimelineCard from '../components/TimelineCard';
 import { use_post_list } from '../components/usePostList';
 import UserRow from '../components/UserRow';
+import { tab_actions_in_header } from '../platform/headers';
 import Icon from '../platform/Icon';
 import { use_tab_width } from '../platform/tabs';
 import Auth from '../stores/Auth';
@@ -136,7 +137,7 @@ function DiscoverScreen({ navigation }) {
         renderItem={render_item}
         style={{ backgroundColor: theme.colors.canvas }}
       />
-      <ComposeButton navigation={navigation} />
+      {tab_actions_in_header ? null : <ComposeButton navigation={navigation} />}
     </View>
   );
 }

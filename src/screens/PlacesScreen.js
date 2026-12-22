@@ -6,9 +6,9 @@ import { observer } from 'mobx-react';
 import CheckInRow from '../components/CheckInRow';
 import { LoadingState, MessageState } from '../components/ListStates';
 import { use_scroll_to_top_title } from '../navigation/headers';
+import { tab_actions_in_header } from '../platform/headers';
 import Icon from '../platform/Icon';
 import { MapAttribution } from '../platform/PlaceMap';
-import { TabOverlay } from '../platform/tabs';
 import AppStore from '../stores/App';
 import Places from '../stores/Places';
 import { use_theme } from '../theme/theme';
@@ -84,7 +84,7 @@ function PlacesScreen({ navigation }) {
     <View style={styles.screen}>
       {render_body()}
       {show_attribution ? <MapAttribution /> : null}
-      <TabOverlay>
+      {tab_actions_in_header ? null : (
         <Pressable
           accessibilityLabel="New check-in"
           accessibilityRole="button"
@@ -94,7 +94,7 @@ function PlacesScreen({ navigation }) {
         >
           <Icon color={theme.colors.on_accent} name="add_location" size={26} />
         </Pressable>
-      </TabOverlay>
+      )}
     </View>
   );
 }

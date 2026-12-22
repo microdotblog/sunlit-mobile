@@ -11,6 +11,7 @@ import { use_post_list } from '../components/usePostList';
 import WelcomeView from '../components/WelcomeView';
 import { use_scroll_to_top_title } from '../navigation/headers';
 import { TimelinePhoto } from '../navigation/timelinePhoto';
+import { tab_actions_in_header } from '../platform/headers';
 import { supports_photo_transition } from '../platform/photoTransition';
 import { use_tab_width } from '../platform/tabs';
 import Auth from '../stores/Auth';
@@ -126,7 +127,7 @@ function TimelineScreen({ navigation }) {
         style={{ backgroundColor: theme.colors.canvas }}
         windowSize={7}
       />
-      <ComposeButton navigation={navigation} />
+      {tab_actions_in_header ? null : <ComposeButton navigation={navigation} />}
     </View>
   );
 }

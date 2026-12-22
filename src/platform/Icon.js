@@ -45,7 +45,7 @@ export function sf_symbol(name) {
   return ICONS[name].ios;
 }
 
-export default function Icon({ name, size = 24, color }) {
+export default function Icon({ name, size = 24, color, scale_to_fit = false }) {
   const icon = ICONS[name];
 
   if (!icon) {
@@ -57,7 +57,7 @@ export default function Icon({ name, size = 24, color }) {
       <SFSymbol
         color={color}
         name={icon.ios}
-        resizeMode="center"
+        resizeMode={scale_to_fit ? 'scale-aspect-fit' : 'center'}
         style={{ height: size, width: size }}
       />
     );

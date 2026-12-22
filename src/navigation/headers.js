@@ -4,7 +4,6 @@ import { HeaderTitle } from '@react-navigation/elements';
 import { observer } from 'mobx-react';
 
 import Avatar from '../components/Avatar';
-import { tab_title_style } from '../platform/headers';
 import Icon from '../platform/Icon';
 import Auth from '../stores/Auth';
 import { use_theme } from '../theme/theme';
@@ -14,7 +13,7 @@ export function ScrollToTopTitle({ title, on_press }) {
 
   return (
     <Pressable accessibilityHint="Scrolls to the top" accessibilityRole="header" hitSlop={8} onPress={on_press}>
-      <HeaderTitle style={tab_title_style} tintColor={theme.colors.ink}>{title}</HeaderTitle>
+      <HeaderTitle tintColor={theme.colors.ink}>{title}</HeaderTitle>
     </Pressable>
   );
 }
