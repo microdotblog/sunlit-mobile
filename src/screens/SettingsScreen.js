@@ -31,7 +31,7 @@ function SettingsScreen({ navigation }) {
       {
         onPress: async () => {
           await Session.sign_out();
-          navigation.popToTop();
+          navigation.popTo('Home');
         },
         style: 'destructive',
         text: 'Sign out',

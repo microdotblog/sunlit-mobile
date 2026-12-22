@@ -147,3 +147,25 @@ index c45f5cc8ee16db610686fe5b6bef9f3372c6944b..bcb4c71c04423942eb91ed9fa67a7a3d
            }
          }
          i++
+diff --git a/ios/NewArch/MenuView.mm b/ios/NewArch/MenuView.mm
+index a54e619eb39e3402fa63f2ee4f734063d4f8fc58..3d8d59e435b69f15c5298bca466ad1ca42b907c9 100644
+--- a/ios/NewArch/MenuView.mm
++++ b/ios/NewArch/MenuView.mm
+@@ -22,2 +22,3 @@ @implementation MenuView {
+     UIView <FabricViewImplementationProtocol> * _view;
++    UIContextMenuInteraction *_longPressInteraction;
+ }
+@@ -169,2 +170,13 @@ - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &
+         _view.shouldOpenOnLongPress = newViewProps.shouldOpenOnLongPress;
++        if (@available(iOS 14.0, *)) {
++            // Fabric mounts React children behind the menu button. Recognize long presses on their common parent.
++            _view.userInteractionEnabled = !newViewProps.shouldOpenOnLongPress;
++            if (newViewProps.shouldOpenOnLongPress) {
++                _longPressInteraction = [[UIContextMenuInteraction alloc] initWithDelegate:(FabricMenuViewImplementation *)_view];
++                [self addInteraction:_longPressInteraction];
++            } else if (_longPressInteraction) {
++                [self removeInteraction:_longPressInteraction];
++                _longPressInteraction = nil;
++            }
++        }
+     }

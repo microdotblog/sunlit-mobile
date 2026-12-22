@@ -12,7 +12,7 @@ import WelcomeView from '../components/WelcomeView';
 import { use_scroll_to_top_title } from '../navigation/headers';
 import { TimelinePhoto } from '../navigation/timelinePhoto';
 import { tab_actions_in_header } from '../platform/headers';
-import { supports_photo_transition } from '../platform/photoTransition';
+import { push_timeline_photo, supports_photo_transition } from '../platform/photoTransition';
 import { use_tab_width } from '../platform/tabs';
 import Auth from '../stores/Auth';
 import Posts from '../stores/Posts';
@@ -64,7 +64,7 @@ function TimelineScreen({ navigation }) {
       timeline_photo.current = source;
     }
 
-    navigation.push('Conversation', { id, index, animate_photo });
+    push_timeline_photo(navigation, { id, index, animate_photo });
   }
 
   function render_item({ item }) {

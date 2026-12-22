@@ -4,6 +4,7 @@ import { Gesture } from 'react-native-gesture-handler';
 import { Easing, measure, useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { photo_layout_ready } from '../platform/photoTransition';
 import { is_back_swipe, is_single_back, matches_photo, photo_offset, TimelinePhoto } from './timelinePhoto';
 
 const DURATION_MS = 200;
@@ -54,7 +55,7 @@ export function use_timeline_transition({ navigation, animate_photo, post, initi
     };
   }, [source, timeline_photo, progress]);
 
-  function measure_offset() {
+  function measure_offset(viewport = viewport_ref.current?.getBoundingClientRect()) {
     if (!displayed.current || !matches_photo(source, post, page.value)) {
       return null;
     }
@@ -62,7 +63,7 @@ export function use_timeline_transition({ navigation, animate_photo, post, initi
     return photo_offset(
       source.card_ref.current?.getBoundingClientRect(),
       photo_ref.current?.getBoundingClientRect(),
-      viewport_ref.current?.getBoundingClientRect(),
+      viewport,
     );
   }
 
@@ -73,14 +74,23 @@ export function use_timeline_transition({ navigation, animate_photo, post, initi
     }
   }
 
-  function open() {
+  function on_display() {
     displayed.current = true;
-    if (phase.current !== 'waiting') {
+    open();
+  }
+
+  function open() {
+    if (phase.current !== 'waiting' || !displayed.current) {
+      return;
+    }
+
+    const viewport = viewport_ref.current?.getBoundingClientRect();
+    if (!photo_layout_ready(viewport)) {
       return;
     }
 
     phase.current = 'opening';
-    offset.value = measure_offset();
+    offset.value = measure_offset(viewport);
 
     progress.value = withTiming(1, { duration: DURATION_MS, easing: Easing.linear }, finished => {
       if (finished) {
@@ -173,7 +183,8 @@ export function use_timeline_transition({ navigation, animate_photo, post, initi
     photo_style,
     canvas_style,
     details_style,
-    on_display: source ? open : undefined,
+    on_display: source ? on_display : undefined,
+    on_layout: source ? open : undefined,
     on_page_change: index => { page.value = index; },
   };
 }

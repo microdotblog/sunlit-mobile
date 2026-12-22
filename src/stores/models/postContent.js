@@ -165,7 +165,7 @@ export function parse_post_html(html = '') {
   return { media, paragraphs };
 }
 
-export function resolve_aspect_ratio(media = [], default_photo = null) {
+export function resolve_aspect_ratio(media = [], default_photo = null, fallback = 1) {
   let aspect_ratio = 0;
 
   media.forEach(item => {
@@ -184,7 +184,7 @@ export function resolve_aspect_ratio(media = [], default_photo = null) {
   if (aspect_ratio > 0) {
     return aspect_ratio;
   } else {
-    return 1;
+    return fallback;
   }
 }
 

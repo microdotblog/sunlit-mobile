@@ -131,7 +131,7 @@ export function create_posts_store({ api, get_token, get_username = () => null, 
             return;
           }
 
-          const snapshots = order_snapshots(normalize_posts(payload?.items), source);
+          const snapshots = order_snapshots(normalize_posts(payload?.items, self.posts), source);
           list.replace_items(self.upsert_posts(snapshots), source.paginates && snapshots.length >= (source.count || 1));
         } catch (error) {
           if (isAlive(list) && list.request_token === request_token) {
@@ -168,11 +168,11 @@ export function create_posts_store({ api, get_token, get_username = () => null, 
             const items = Array.isArray(payload?.items) ? payload.items : [];
             const known_ids = new Set(list.items.map(post => post.id));
             const new_items = items.filter(item => item?.id && !known_ids.has(`${item.id}`));
-            self.upsert_posts(normalize_posts(new_items));
+            self.upsert_posts(normalize_posts(new_items, self.posts));
             const ids = [...new Set(items.map(item => `${item?.id}`).filter(id => self.posts.has(id)))];
             list.replace_items(ids, ids.length >= source.count);
           } else {
-            const snapshots = normalize_posts(payload?.items);
+            const snapshots = normalize_posts(payload?.items, self.posts);
             list.append_items(self.upsert_posts(snapshots), snapshots.length > 0);
           }
         } catch (error) {

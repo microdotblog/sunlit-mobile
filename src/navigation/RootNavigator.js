@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { observer } from 'mobx-react';
 
 import { compact_header, use_tab_header_height } from '../platform/headers';
+import { photo_transition_options, uses_photo_stack } from '../platform/photoTransition';
 import { SHOW_PLACES_TAB } from '../platform/places';
 import { Tabs, tab_navigator_props, tab_options } from '../platform/tabs';
 import AltTextScreen from '../screens/AltTextScreen';
@@ -28,15 +29,17 @@ import { TimelinePhoto } from './timelinePhoto';
 
 const Stack = createNativeStackNavigator();
 
-function conversation_options({ route }) {
+function conversation_options({ navigation, route }) {
   const options = compact_header('Conversation');
-  if (typeof route.params?.animate_photo === 'boolean') {
-    options.animation = 'none';
-    if (route.params.animate_photo) {
-      options.presentation = 'transparentModal';
-    }
+  const animate_photo = route.params?.animate_photo;
+
+  if (animate_photo === true) {
+    return { ...options, animation: 'none', ...photo_transition_options(navigation) };
+  } else if (animate_photo === false) {
+    return { ...options, animation: 'none' };
+  } else {
+    return options;
   }
-  return options;
 }
 
 const Home = observer(function Home() {
@@ -82,24 +85,63 @@ function RootNavigator() {
   );
 }
 
-function RootStack({ show_places }) {
+function use_stack_options() {
   const theme = use_theme();
 
+  return {
+    headerBackButtonDisplayMode: 'minimal',
+    headerShadowVisible: false,
+    headerStyle: { backgroundColor: theme.colors.canvas },
+    headerTintColor: theme.colors.ink,
+    statusBarStyle: theme.is_dark ? 'light' : 'dark',
+  };
+}
+
+function detail_screens() {
   return (
-    <Stack.Navigator
-      screenOptions={{
-        headerBackButtonDisplayMode: 'minimal',
-        headerShadowVisible: false,
-        headerStyle: { backgroundColor: theme.colors.canvas },
-        headerTintColor: theme.colors.ink,
-        statusBarStyle: theme.is_dark ? 'light' : 'dark',
-      }}
-    >
-      <Stack.Screen component={Home} name="Home" options={{ headerShown: false }} />
+    <Stack.Group>
       <Stack.Screen component={ConversationScreen} name="Conversation" options={conversation_options} />
       <Stack.Screen component={ProfileScreen} name="Profile" />
       <Stack.Screen component={FollowingScreen} name="Following" options={{ title: 'Following' }} />
       <Stack.Screen component={SettingsScreen} name="Settings" />
+      <Stack.Screen
+        component={ImageViewerScreen}
+        name="ImageViewer"
+        options={{
+          animation: 'fade',
+          headerShown: false,
+          presentation: 'fullScreenModal',
+          statusBarStyle: 'light',
+        }}
+      />
+    </Stack.Group>
+  );
+}
+
+function PhotoStack() {
+  const options = use_stack_options();
+
+  return (
+    <Stack.Navigator screenOptions={options}>
+      {detail_screens()}
+    </Stack.Navigator>
+  );
+}
+
+function RootStack({ show_places }) {
+  const options = use_stack_options();
+
+  return (
+    <Stack.Navigator screenOptions={options}>
+      <Stack.Screen component={Home} name="Home" options={{ headerShown: false }} />
+      {detail_screens()}
+      {uses_photo_stack ? (
+        <Stack.Screen
+          component={PhotoStack}
+          name="TimelinePhoto"
+          options={{ animation: 'none', gestureEnabled: false, headerShown: false, presentation: 'transparentModal' }}
+        />
+      ) : null}
       <Stack.Screen
         component={ComposerScreen}
         name="Composer"
@@ -127,16 +169,6 @@ function RootStack({ show_places }) {
       <Stack.Screen component={DestinationsScreen} name="Destinations" options={{ presentation: 'modal', title: 'Post to' }} />
       <Stack.Screen component={ExternalBlogScreen} name="ExternalBlog" options={{ title: 'Add external blog' }} />
       <Stack.Screen component={UploadsScreen} name="Uploads" options={{ title: 'Micro.blog uploads' }} />
-      <Stack.Screen
-        component={ImageViewerScreen}
-        name="ImageViewer"
-        options={{
-          animation: 'fade',
-          headerShown: false,
-          presentation: 'fullScreenModal',
-          statusBarStyle: 'light',
-        }}
-      />
     </Stack.Navigator>
   );
 }

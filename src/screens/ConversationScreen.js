@@ -113,7 +113,12 @@ const Conversation = observer(function Conversation({ id, navigation, route }) {
   }
 
   return (
-    <View pointerEvents={transition.is_moving ? 'box-only' : 'auto'} ref={transition.viewport_ref} style={styles.screen}>
+    <View
+      onLayout={transition.on_layout}
+      pointerEvents={transition.is_moving ? 'box-only' : 'auto'}
+      ref={transition.viewport_ref}
+      style={styles.screen}
+    >
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.canvas }, transition.canvas_style]} />
       <KeyboardAvoidingView
         behavior="padding"

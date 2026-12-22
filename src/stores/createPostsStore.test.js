@@ -137,6 +137,30 @@ describe('create_posts_store', () => {
     expect(ids(store.get_list(key))).toEqual(['10', '11', '12']);
   });
 
+  it('keeps the timeline photo size when the thread omits dimensions for the same media', async () => {
+    const content_html = '<img src="coast.jpg"><img src="beach.jpg">';
+    const post = item(3, { content_html, _microblog: { default_photo: { width: 800, height: 450 } } });
+    const { api, store } = build_store({
+      fetch_timeline: async () => ({ items: [post] }),
+      fetch_conversation: mock(async () => ({ items: [item(4), item(3, { content_html })] })),
+    });
+
+    await store.load('timeline');
+    await store.refresh(conversation_key('3'));
+    expect(store.get_post('3').aspect_ratio).toBe(450 / 800);
+    expect(ids(store.get_list(conversation_key('3')))).toEqual(['3', '4']);
+
+    const resized = item(3, { content_html, _microblog: { default_photo: { width: 600, height: 800 } } });
+    api.fetch_conversation.mockResolvedValueOnce({ items: [resized] });
+    await store.refresh(conversation_key('3'));
+    expect(store.get_post('3').aspect_ratio).toBe(800 / 600);
+
+    const replaced = item(3, { content_html: '<img src="coast.jpg"><img src="waves.jpg">' });
+    api.fetch_conversation.mockResolvedValueOnce({ items: [replaced] });
+    await store.refresh(conversation_key('3'));
+    expect(store.get_post('3').aspect_ratio).toBe(1);
+  });
+
   it('shares one post between lists so a bookmark shows everywhere', async () => {
     const { api, store } = build_store({ fetch_discover: mock(async () => feed(2)) });
     await store.refresh('timeline');

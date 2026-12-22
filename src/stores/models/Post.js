@@ -69,11 +69,14 @@ const Post = types
     },
   }));
 
-export function normalize_post(item = {}) {
+export function normalize_post(item = {}, previous = null) {
   const microblog = item?._microblog || {};
   const author = item?.author || {};
   const default_photo = microblog.default_photo || null;
   const { media, paragraphs } = parse_post_html(item?.content_html || '');
+  const same_media = media.length > 0 && media.length === previous?.media.length && media.every((entry, index) => (
+    entry.url === previous.media[index].url && entry.video_url === previous.media[index].video_url
+  ));
 
   return {
     id: `${item?.id || ''}`,
@@ -87,7 +90,7 @@ export function normalize_post(item = {}) {
     },
     media: media.filter(item => item.url || item.video_url),
     paragraphs,
-    aspect_ratio: resolve_aspect_ratio(media, default_photo),
+    aspect_ratio: resolve_aspect_ratio(media, default_photo, same_media ? previous.aspect_ratio : 1),
     blurhash: `${default_photo?.blurhash || ''}`.trim() || null,
     is_bookmark: Boolean(microblog.is_bookmark),
     is_deletable: Boolean(microblog.is_deletable),
@@ -95,12 +98,12 @@ export function normalize_post(item = {}) {
   };
 }
 
-export function normalize_posts(items = []) {
+export function normalize_posts(items = [], posts) {
   if (!Array.isArray(items)) {
     return [];
   }
 
-  return items.map(normalize_post).filter(post => post.id);
+  return items.map(item => normalize_post(item, posts?.get(String(item?.id)))).filter(post => post.id);
 }
 
 export default Post;
