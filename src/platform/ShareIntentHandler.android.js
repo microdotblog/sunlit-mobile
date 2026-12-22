@@ -1,6 +1,6 @@
 import React from 'react';
 import { Alert } from 'react-native';
-import { useShareIntentContext } from 'expo-share-intent';
+import { useShareIntent } from 'expo-share-intent';
 import { observer } from 'mobx-react';
 
 import AppStore from '../stores/App';
@@ -9,7 +9,7 @@ import Composer from '../stores/Composer';
 import { import_share } from '../stores/shareImport';
 
 function ShareIntentHandler({ navigation_ref, is_navigation_ready }) {
-  const { hasShareIntent, shareIntent, resetShareIntent, error } = useShareIntentContext();
+  const { hasShareIntent, shareIntent, resetShareIntent, error } = useShareIntent();
   const is_ready = is_navigation_ready && !AppStore.is_hydrating;
   const is_signed_in = Auth.is_signed_in();
 

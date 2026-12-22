@@ -1,7 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, AppState, Platform, StyleSheet, Text, View } from 'react-native';
 import { createNavigationContainerRef, NavigationContainer } from '@react-navigation/native';
-import { ShareIntentProvider } from 'expo-share-intent';
 import * as WebBrowser from 'expo-web-browser';
 import { observer } from 'mobx-react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -10,9 +9,9 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 
 import { MessageState } from './components/ListStates';
 import PushHandler from './components/PushHandler';
-import ShareIntentHandler from './components/ShareIntentHandler';
 import { linking } from './navigation/linking';
 import RootNavigator from './navigation/RootNavigator';
+import ShareIntentHandler from './platform/ShareIntentHandler';
 import { AppStatusBar } from './platform/StatusBar';
 import Activity from './stores/Activity';
 import AppStore from './stores/App';
@@ -48,41 +47,39 @@ function App() {
   }, []);
 
   return (
-    <ShareIntentProvider>
-      <GestureHandlerRootView style={styles.root}>
-        <SafeAreaProvider>
-          <KeyboardProvider>
-            <AppStatusBar style={theme.is_dark ? 'light' : 'dark'} />
-            {AppStore.is_hydrating || Auth.is_storage_unavailable ? (
-              <View style={[styles.loading, { backgroundColor: theme.colors.canvas }]}>
-                {AppStore.is_hydrating ? (
-                  <ActivityIndicator color={theme.colors.accent} size="large" />
-                ) : (
-                  <MessageState
-                    title="Couldn’t access your saved session"
-                    message="Make sure your device is unlocked and try again."
-                    action_title="Try again"
-                    on_action={() => AppStore.start()}
-                  />
-                )}
-              </View>
-            ) : (
-              <NavigationContainer
-                linking={linking}
-                onReady={() => set_is_navigation_ready(true)}
-                ref={navigation_ref}
-                theme={build_navigation_theme(theme)}
-              >
-                <RootNavigator />
-              </NavigationContainer>
-            )}
-            <ShareIntentHandler is_navigation_ready={is_navigation_ready} navigation_ref={navigation_ref} />
-            <PushHandler is_navigation_ready={is_navigation_ready} navigation_ref={navigation_ref} />
-            <ToastOverlay />
-          </KeyboardProvider>
-        </SafeAreaProvider>
-      </GestureHandlerRootView>
-    </ShareIntentProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider>
+        <KeyboardProvider>
+          <AppStatusBar style={theme.is_dark ? 'light' : 'dark'} />
+          {AppStore.is_hydrating || Auth.is_storage_unavailable ? (
+            <View style={[styles.loading, { backgroundColor: theme.colors.canvas }]}>
+              {AppStore.is_hydrating ? (
+                <ActivityIndicator color={theme.colors.accent} size="large" />
+              ) : (
+                <MessageState
+                  title="Couldn’t access your saved session"
+                  message="Make sure your device is unlocked and try again."
+                  action_title="Try again"
+                  on_action={() => AppStore.start()}
+                />
+              )}
+            </View>
+          ) : (
+            <NavigationContainer
+              linking={linking}
+              onReady={() => set_is_navigation_ready(true)}
+              ref={navigation_ref}
+              theme={build_navigation_theme(theme)}
+            >
+              <RootNavigator />
+            </NavigationContainer>
+          )}
+          <ShareIntentHandler is_navigation_ready={is_navigation_ready} navigation_ref={navigation_ref} />
+          <PushHandler is_navigation_ready={is_navigation_ready} navigation_ref={navigation_ref} />
+          <ToastOverlay />
+        </KeyboardProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
