@@ -4,6 +4,7 @@ import { observer } from 'mobx-react';
 
 import ContextMenu from '../platform/ContextMenu';
 import Icon from '../platform/Icon';
+import { TabOverlay } from '../platform/tabs';
 import AppStore from '../stores/App';
 import Auth from '../stores/Auth';
 import Composer from '../stores/Composer';
@@ -61,23 +62,25 @@ function ComposeButton({ navigation }) {
   }
 
   return (
-    <View pointerEvents="box-none" style={styles.container}>
-      <ContextMenu actions={ACTIONS} on_action={handle_action}>
-        {({ open_menu }) => (
-          <Pressable
-            accessibilityHint="Long press for more sources"
-            accessibilityLabel="New post"
-            accessibilityRole="button"
-            android_ripple={{ borderless: false, color: 'rgba(255, 255, 255, 0.25)' }}
-            onLongPress={open_menu}
-            onPress={open_library}
-            style={[styles.fab, { backgroundColor: theme.colors.accent }]}
-          >
-            <Icon color={theme.colors.on_accent} name="compose" size={26} />
-          </Pressable>
-        )}
-      </ContextMenu>
-    </View>
+    <TabOverlay>
+      <View pointerEvents="box-none" style={styles.container}>
+        <ContextMenu actions={ACTIONS} on_action={handle_action}>
+          {({ open_menu }) => (
+            <Pressable
+              accessibilityHint="Long press for more sources"
+              accessibilityLabel="New post"
+              accessibilityRole="button"
+              android_ripple={{ borderless: false, color: 'rgba(255, 255, 255, 0.25)' }}
+              onLongPress={open_menu}
+              onPress={open_library}
+              style={[styles.fab, { backgroundColor: theme.colors.accent }]}
+            >
+              <Icon color={theme.colors.on_accent} name="compose" size={26} />
+            </Pressable>
+          )}
+        </ContextMenu>
+      </View>
+    </TabOverlay>
   );
 }
 

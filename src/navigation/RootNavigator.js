@@ -1,11 +1,10 @@
 import React from 'react';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { observer } from 'mobx-react';
 
 import { compact_header, use_tab_header_height } from '../platform/headers';
-import Icon from '../platform/Icon';
 import { SHOW_PLACES_TAB } from '../platform/places';
+import { Tabs, tab_navigator_props, tab_options } from '../platform/tabs';
 import AltTextScreen from '../screens/AltTextScreen';
 import CheckInDelayScreen from '../screens/CheckInDelayScreen';
 import CheckInScreen from '../screens/CheckInScreen';
@@ -25,11 +24,9 @@ import UploadsScreen from '../screens/UploadsScreen';
 import Auth from '../stores/Auth';
 import { use_theme } from '../theme/theme';
 import { AccountButton, HeaderIconButton } from './headers';
-import TabBar from './TabBar';
 import { TimelinePhoto } from './timelinePhoto';
 
 const Stack = createNativeStackNavigator();
-const Tabs = createBottomTabNavigator();
 
 function conversation_options({ route }) {
   const options = compact_header('Conversation');
@@ -49,41 +46,26 @@ const Home = observer(function Home() {
 
   return (
     <Tabs.Navigator
+      {...tab_navigator_props}
       screenOptions={({ navigation, route }) => ({
-        headerRight: () => <AccountButton navigation={navigation} />,
+        ...tab_options(route.name, theme),
+        headerRight: is_signed_in ? () => <AccountButton navigation={navigation} /> : undefined,
         headerShadowVisible: false,
         headerStyle: {
           backgroundColor: theme.colors.canvas,
           height: route.name === 'Discover' ? undefined : header_height,
         },
-        headerTitleAlign: 'left',
       })}
-      tabBar={props => <TabBar {...props} />}
     >
       <Tabs.Screen
         component={TimelineScreen}
         name="Timeline"
-        options={{ headerShown: is_signed_in, tabBarIcon: ({ color }) => <Icon color={color} name="timeline" size={24} /> }}
+        navigationKey={is_signed_in ? 'signed-in' : 'welcome'}
+        options={{ headerShown: is_signed_in }}
       />
-      {is_signed_in ? (
-        <Tabs.Screen
-          component={MentionsScreen}
-          name="Mentions"
-          options={{ tabBarIcon: ({ color }) => <Icon color={color} name="mentions" size={24} /> }}
-        />
-      ) : null}
-      {is_signed_in && SHOW_PLACES_TAB ? (
-        <Tabs.Screen
-          component={PlacesScreen}
-          name="Places"
-          options={{ tabBarIcon: ({ color }) => <Icon color={color} name="places" size={24} /> }}
-        />
-      ) : null}
-      <Tabs.Screen
-        component={DiscoverScreen}
-        name="Discover"
-        options={{ tabBarIcon: ({ color }) => <Icon color={color} name="discover" size={24} /> }}
-      />
+      {is_signed_in ? <Tabs.Screen component={MentionsScreen} name="Mentions" /> : null}
+      {is_signed_in && SHOW_PLACES_TAB ? <Tabs.Screen component={PlacesScreen} name="Places" /> : null}
+      <Tabs.Screen component={DiscoverScreen} name="Discover" />
     </Tabs.Navigator>
   );
 });

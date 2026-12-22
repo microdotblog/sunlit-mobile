@@ -1,6 +1,6 @@
 import React from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
-import { useScrollToTop } from '@react-navigation/native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, TextInput, View } from 'react-native';
+import { useIsFocused, useScrollToTop } from '@react-navigation/native';
 import { observer } from 'mobx-react';
 
 import { LoadingFooter, LoadingState, MessageState } from '../components/ListStates';
@@ -11,6 +11,7 @@ import TimelineCard from '../components/TimelineCard';
 import { use_post_list } from '../components/usePostList';
 import UserRow from '../components/UserRow';
 import Icon from '../platform/Icon';
+import { use_tab_width } from '../platform/tabs';
 import Auth from '../stores/Auth';
 import Posts from '../stores/Posts';
 import Users from '../stores/Users';
@@ -27,13 +28,14 @@ const SIGNED_IN_MODES = [...PHOTO_MODES, { id: 'search', label: 'Search people' 
 
 function DiscoverScreen({ navigation }) {
   const theme = use_theme();
-  const { width } = useWindowDimensions();
+  const width = use_tab_width();
   const list_ref = React.useRef(null);
   const [mode, set_mode] = React.useState('grid');
   const [query, set_query] = React.useState('');
   const is_signed_in = Auth.is_signed_in();
   const is_searching = is_signed_in && mode === 'search';
-  const list = use_post_list(DISCOVER_KEY);
+  const is_focused = useIsFocused();
+  const list = use_post_list(DISCOVER_KEY, { enabled: is_focused });
 
   useScrollToTop(list_ref);
 
@@ -112,6 +114,7 @@ function DiscoverScreen({ navigation }) {
   return (
     <View style={styles.screen}>
       <FlatList
+        contentInsetAdjustmentBehavior="automatic"
         ListFooterComponent={<LoadingFooter is_loading={list.is_loading_more} />}
         columnWrapperStyle={is_grid ? styles.grid_row : undefined}
         contentContainerStyle={is_grid ? styles.grid : null}
@@ -194,6 +197,7 @@ const SearchResults = observer(function SearchResults({ navigation, query, on_ch
 
     return (
       <FlatList
+        contentInsetAdjustmentBehavior="automatic"
         data={users}
         keyboardShouldPersistTaps="handled"
         keyExtractor={item => item.username}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { FlatList, RefreshControl } from 'react-native';
-import { useScrollToTop } from '@react-navigation/native';
+import { useIsFocused, useScrollToTop } from '@react-navigation/native';
 import { observer } from 'mobx-react';
 
 import { LoadingFooter, LoadingState, MessageState } from '../components/ListStates';
@@ -16,7 +16,8 @@ const MENTIONS_KEY = 'mentions';
 function MentionsScreen({ navigation }) {
   const theme = use_theme();
   const list_ref = React.useRef(null);
-  const list = use_post_list(MENTIONS_KEY);
+  const is_focused = useIsFocused();
+  const list = use_post_list(MENTIONS_KEY, { enabled: is_focused });
 
   useScrollToTop(list_ref);
   use_scroll_to_top_title(navigation, 'Mentions', list_ref);
@@ -44,6 +45,7 @@ function MentionsScreen({ navigation }) {
 
   return (
     <FlatList
+      contentInsetAdjustmentBehavior="automatic"
       ListEmptyComponent={<MessageState message="When people reply to you, their replies show up here." title="No mentions yet" />}
       ListFooterComponent={<LoadingFooter is_loading={list.is_loading_more} />}
       contentContainerStyle={posts.length === 0 ? { flexGrow: 1 } : null}

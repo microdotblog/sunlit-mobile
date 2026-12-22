@@ -30,7 +30,6 @@ function AccountButtonView({ navigation }) {
       accessibilityRole="button"
       hitSlop={8}
       onPress={() => navigation.navigate('Profile', { username: Auth.profile_username })}
-      style={styles.account_button}
     >
       <Avatar size={32} uri={Auth.profile_photo || ''} />
     </Pressable>
@@ -70,9 +69,6 @@ export function use_scroll_to_top_title(navigation, title, list_ref) {
 }
 
 const styles = StyleSheet.create({
-  account_button: {
-    marginRight: 16,
-  },
   header_button: {
     alignItems: 'center',
     height: 40,

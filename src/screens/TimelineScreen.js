@@ -1,5 +1,5 @@
 import React from 'react';
-import { FlatList, RefreshControl, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useScrollToTop } from '@react-navigation/native';
 import { observer } from 'mobx-react';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -12,6 +12,7 @@ import WelcomeView from '../components/WelcomeView';
 import { use_scroll_to_top_title } from '../navigation/headers';
 import { TimelinePhoto } from '../navigation/timelinePhoto';
 import { supports_photo_transition } from '../platform/photoTransition';
+import { use_tab_width } from '../platform/tabs';
 import Auth from '../stores/Auth';
 import Posts from '../stores/Posts';
 import { use_theme } from '../theme/theme';
@@ -20,7 +21,7 @@ const TIMELINE_KEY = 'timeline';
 
 function TimelineScreen({ navigation }) {
   const theme = use_theme();
-  const { width } = useWindowDimensions();
+  const width = use_tab_width();
   const list_ref = React.useRef(null);
   const timeline_photo = React.useContext(TimelinePhoto);
   const reduce_motion = useReducedMotion();
@@ -97,6 +98,7 @@ function TimelineScreen({ navigation }) {
   return (
     <View style={styles.screen}>
       <FlatList
+        contentInsetAdjustmentBehavior="automatic"
         ListEmptyComponent={
           <MessageState
             action_title="Open Discover"

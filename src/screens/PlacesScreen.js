@@ -1,6 +1,6 @@
 import React from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
-import { useScrollToTop } from '@react-navigation/native';
+import { useIsFocused, useScrollToTop } from '@react-navigation/native';
 import { observer } from 'mobx-react';
 
 import CheckInRow from '../components/CheckInRow';
@@ -8,6 +8,7 @@ import { LoadingState, MessageState } from '../components/ListStates';
 import { use_scroll_to_top_title } from '../navigation/headers';
 import Icon from '../platform/Icon';
 import { MapAttribution } from '../platform/PlaceMap';
+import { TabOverlay } from '../platform/tabs';
 import AppStore from '../stores/App';
 import Places from '../stores/Places';
 import { use_theme } from '../theme/theme';
@@ -21,13 +22,14 @@ function PlacesScreen({ navigation }) {
   useScrollToTop(list_ref);
   use_scroll_to_top_title(navigation, 'Places', list_ref);
 
+  const is_focused = useIsFocused();
   const is_current = Places.is_current();
 
   React.useEffect(() => {
-    if (!is_current) {
+    if (is_focused && !is_current) {
       Places.load();
     }
-  }, [is_current]);
+  }, [is_focused, is_current]);
 
   async function refresh() {
     await Places.refresh();
@@ -38,7 +40,7 @@ function PlacesScreen({ navigation }) {
   }
 
   function render_body() {
-    if (!Places.did_load && Places.is_loading) {
+    if (!Places.did_load && !Places.error_message) {
       return <LoadingState />;
     }
 
@@ -48,6 +50,7 @@ function PlacesScreen({ navigation }) {
 
     return (
       <FlatList
+        contentInsetAdjustmentBehavior="automatic"
         ListEmptyComponent={
           <MessageState
             action_title="Check in"
@@ -81,15 +84,17 @@ function PlacesScreen({ navigation }) {
     <View style={styles.screen}>
       {render_body()}
       {show_attribution ? <MapAttribution /> : null}
-      <Pressable
-        accessibilityLabel="New check-in"
-        accessibilityRole="button"
-        android_ripple={{ color: 'rgba(255, 255, 255, 0.25)' }}
-        onPress={() => navigation.navigate('CheckIn')}
-        style={[styles.fab, { backgroundColor: theme.colors.accent, bottom: show_attribution ? 48 : 16 }]}
-      >
-        <Icon color={theme.colors.on_accent} name="add_location" size={26} />
-      </Pressable>
+      <TabOverlay>
+        <Pressable
+          accessibilityLabel="New check-in"
+          accessibilityRole="button"
+          android_ripple={{ color: 'rgba(255, 255, 255, 0.25)' }}
+          onPress={() => navigation.navigate('CheckIn')}
+          style={[styles.fab, { backgroundColor: theme.colors.accent, bottom: show_attribution ? 48 : 16 }]}
+        >
+          <Icon color={theme.colors.on_accent} name="add_location" size={26} />
+        </Pressable>
+      </TabOverlay>
     </View>
   );
 }

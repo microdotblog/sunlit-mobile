@@ -41,6 +41,10 @@ const ICONS = {
   schedule: { android: 'schedule', ios: 'clock' },
 };
 
+export function sf_symbol(name) {
+  return ICONS[name].ios;
+}
+
 export default function Icon({ name, size = 24, color }) {
   const icon = ICONS[name];
 
