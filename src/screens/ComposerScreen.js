@@ -23,7 +23,7 @@ import { use_theme } from '../theme/theme';
 const GRID_COLUMNS = 3;
 const GRID_GAP = 6;
 
-function ComposerScreen({ navigation }) {
+function ComposerScreen({ navigation, after_dismiss }) {
   const theme = use_theme();
   const insets = useSafeAreaInsets();
   const has_content = Composer.has_content();
@@ -50,10 +50,10 @@ function ComposerScreen({ navigation }) {
       return;
     }
 
+    after_dismiss.current = () => show_posted_alert(posted_location);
     navigation.goBack();
     Posts.refresh('timeline');
-    show_posted_alert(posted_location);
-  }, [navigation, posted_location]);
+  }, [after_dismiss, navigation, posted_location]);
 
   usePreventRemove(has_content, ({ data }) => {
     if (Composer.is_posting) {
@@ -353,7 +353,7 @@ function show_posted_alert(location) {
   const buttons = [{ text: 'OK' }];
 
   if (location) {
-    buttons.unshift({ onPress: () => open_in_browser(location), text: 'View post' });
+    buttons.unshift({ onPress: () => open_in_browser(location), text: 'View Post' });
   }
 
   Alert.alert('Posted!', undefined, buttons);

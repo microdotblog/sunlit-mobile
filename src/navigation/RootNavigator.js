@@ -131,9 +131,24 @@ function PhotoStack() {
 
 function RootStack({ show_places }) {
   const options = use_stack_options();
+  const after_composer_dismiss = React.useRef(null);
+
+  function on_transition_end({ data }) {
+    if (data.closing || !after_composer_dismiss.current) {
+      return;
+    }
+
+    const show_confirmation = after_composer_dismiss.current;
+    after_composer_dismiss.current = null;
+    show_confirmation();
+  }
 
   return (
-    <Stack.Navigator screenLayout={share_sheet_layout} screenOptions={options}>
+    <Stack.Navigator
+      screenLayout={share_sheet_layout}
+      screenListeners={{ transitionEnd: on_transition_end }}
+      screenOptions={options}
+    >
       <Stack.Screen component={Home} name="Home" options={{ headerShown: false }} />
       {detail_screens()}
       {uses_photo_stack ? (
@@ -143,14 +158,9 @@ function RootStack({ show_places }) {
           options={{ animation: 'none', gestureEnabled: false, headerShown: false, presentation: 'transparentModal' }}
         />
       ) : null}
-      <Stack.Screen
-        component={ComposerScreen}
-        name="Composer"
-        options={{
-          presentation: 'fullScreenModal',
-          title: 'New post',
-        }}
-      />
+      <Stack.Screen name="Composer" options={{ presentation: 'fullScreenModal', title: 'New post' }}>
+        {props => <ComposerScreen {...props} after_dismiss={after_composer_dismiss} />}
+      </Stack.Screen>
       <Stack.Screen component={AltTextScreen} name="AltText" options={{ presentation: 'modal', title: 'Description' }} />
       {show_places ? (
         <Stack.Group>

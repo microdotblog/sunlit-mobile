@@ -101,7 +101,7 @@
     "ios": {
       "bundleIdentifier": "blog.micro.sunlit",
       "version": "4.1",
-      "buildNumber": "551",
+      "buildNumber": "552",
       "infoPlist": {
         "UIViewControllerBasedStatusBarAppearance": true
       },
