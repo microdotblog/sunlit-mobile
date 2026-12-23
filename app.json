@@ -102,6 +102,9 @@
       "bundleIdentifier": "blog.micro.sunlit",
       "version": "4.1",
       "buildNumber": "552",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
       "infoPlist": {
         "UIViewControllerBasedStatusBarAppearance": true
       },
