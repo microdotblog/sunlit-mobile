@@ -28,9 +28,9 @@ export function open_link(navigation, href) {
   }
 }
 
-export async function open_in_browser(href) {
+export async function open_in_browser(href, { external = false } = {}) {
   try {
-    if (/^https?:\/\//i.test(`${href || ''}`)) {
+    if (!external && /^https?:\/\//i.test(`${href || ''}`)) {
       await WebBrowser.openBrowserAsync(href);
     } else if (href && !href.startsWith('#')) {
       await Linking.openURL(href);

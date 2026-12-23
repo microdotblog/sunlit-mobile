@@ -2,7 +2,7 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { observer } from 'mobx-react';
 
-import { compact_header, use_tab_header_height } from '../platform/headers';
+import { back_button_options, compact_header, use_tab_header_height } from '../platform/headers';
 import { photo_transition_options, uses_photo_stack } from '../platform/photoTransition';
 import { SHOW_PLACES_TAB } from '../platform/places';
 import { share_sheet_layout } from '../platform/shareSheet';
@@ -30,12 +30,12 @@ import { TimelinePhoto } from './timelinePhoto';
 
 const Stack = createNativeStackNavigator();
 
-function conversation_options({ navigation, route }) {
+function conversation_options({ route }) {
   const options = compact_header('Conversation');
   const animate_photo = route.params?.animate_photo;
 
   if (animate_photo === true) {
-    return { ...options, animation: 'none', ...photo_transition_options(navigation) };
+    return { ...options, animation: 'none', ...photo_transition_options() };
   } else if (animate_photo === false) {
     return { ...options, animation: 'none' };
   } else {
@@ -100,7 +100,7 @@ function use_stack_options() {
 
 function detail_screens() {
   return (
-    <Stack.Group>
+    <Stack.Group screenOptions={back_button_options}>
       <Stack.Screen component={ConversationScreen} name="Conversation" options={conversation_options} />
       <Stack.Screen component={ProfileScreen} name="Profile" />
       <Stack.Screen component={FollowingScreen} name="Following" options={{ title: 'Following' }} />
@@ -146,11 +146,10 @@ function RootStack({ show_places }) {
       <Stack.Screen
         component={ComposerScreen}
         name="Composer"
-        options={({ navigation }) => ({
-          headerLeft: () => <HeaderIconButton icon="close" label="Close" on_press={() => navigation.goBack()} />,
+        options={{
           presentation: 'fullScreenModal',
           title: 'New post',
-        })}
+        }}
       />
       <Stack.Screen component={AltTextScreen} name="AltText" options={{ presentation: 'modal', title: 'Description' }} />
       {show_places ? (
@@ -168,8 +167,10 @@ function RootStack({ show_places }) {
         </Stack.Group>
       ) : null}
       <Stack.Screen component={DestinationsScreen} name="Destinations" options={{ presentation: 'modal', title: 'Post to' }} />
-      <Stack.Screen component={ExternalBlogScreen} name="ExternalBlog" options={{ title: 'Add external blog' }} />
-      <Stack.Screen component={UploadsScreen} name="Uploads" options={{ title: 'Micro.blog uploads' }} />
+      <Stack.Group screenOptions={back_button_options}>
+        <Stack.Screen component={ExternalBlogScreen} name="ExternalBlog" options={{ title: 'Add external blog' }} />
+        <Stack.Screen component={UploadsScreen} name="Uploads" options={{ title: 'Micro.blog uploads' }} />
+      </Stack.Group>
     </Stack.Navigator>
   );
 }

@@ -10,6 +10,7 @@ import PhotoTile from '../components/PhotoTile';
 import { use_post_list } from '../components/usePostList';
 import { HeaderIconButton } from '../navigation/headers';
 import { open_in_browser } from '../navigation/links';
+import { header_right_buttons } from '../platform/headers';
 import AppStore from '../stores/App';
 import Auth from '../stores/Auth';
 import Posts from '../stores/Posts';
@@ -29,16 +30,20 @@ function ProfileScreen({ navigation, route }) {
   const profile_url = `https://micro.blog/${username}`;
 
   React.useLayoutEffect(() => {
+    const buttons = [
+      { icon: 'share', label: 'Share profile', on_press: () => AppStore.share_url(profile_url) },
+    ];
+    if (is_you) {
+      buttons.push({ icon: 'settings', label: 'Settings', size: 24, on_press: () => navigation.navigate('Settings') });
+    }
+
     navigation.setOptions({
       title: `@${username}`,
-      headerRight: () => (
+      ...header_right_buttons(buttons, () => (
         <View style={styles.header_actions}>
-          <HeaderIconButton icon="share" label="Share profile" on_press={() => AppStore.share_url(profile_url)} />
-          {is_you ? (
-            <HeaderIconButton icon="settings" label="Settings" on_press={() => navigation.navigate('Settings')} />
-          ) : null}
+          {buttons.map(button => <HeaderIconButton key={button.icon} {...button} />)}
         </View>
-      ),
+      )),
     });
   }, [navigation, username, is_you, profile_url]);
 

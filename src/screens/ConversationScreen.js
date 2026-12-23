@@ -177,6 +177,7 @@ const ConversationHero = observer(function ConversationHero({ post, navigation, 
               on_display={transition.on_display}
               on_page_change={transition.on_page_change}
               on_press={index => navigation.push('ImageViewer', { id: post.id, index })}
+              pager_gesture={transition.pager_gesture}
               post={post}
               width={width}
             />

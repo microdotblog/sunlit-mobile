@@ -5,7 +5,7 @@ import { Easing, measure, useAnimatedReaction, useAnimatedRef, useAnimatedStyle,
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { photo_layout_ready } from '../platform/photoTransition';
-import { is_back_swipe, is_single_back, matches_photo, photo_offset, TimelinePhoto } from './timelinePhoto';
+import { is_back_swipe, is_single_back, is_vertical_drag, matches_photo, photo_offset, TimelinePhoto } from './timelinePhoto';
 
 const DURATION_MS = 200;
 const LOAD_WAIT_MS = 450;
@@ -16,6 +16,7 @@ export function use_timeline_transition({ navigation, animate_photo, post, initi
   const viewport_ref = React.useRef(null);
   const photo_ref = useAnimatedRef();
   const page = useSharedValue(initial_index);
+  const swipe_start = useSharedValue(null);
   const [is_moving, set_moving] = React.useState(() => matches_photo(source, post, initial_index));
   const phase = React.useRef(is_moving ? 'waiting' : 'open');
   const progress = useSharedValue(is_moving ? 0 : 1);
@@ -110,18 +111,31 @@ export function use_timeline_transition({ navigation, animate_photo, post, initi
     .maxPointers(1)
     .activeOffsetX(8)
     .failOffsetX(-8)
-    .failOffsetY([-12, 12])
     .onTouchesDown((event, manager) => {
+      if (event.numberOfTouches !== 1) {
+        swipe_start.value = null;
+        manager.fail();
+        return;
+      }
+
+      const touch = event.allTouches[0];
+      swipe_start.value = touch;
       if (page.value > 0) {
         const photo = measure(photo_ref);
-        const y = event.allTouches[0].absoluteY;
+        const y = touch.absoluteY;
         if (photo && y >= photo.pageY && y < photo.pageY + photo.height) {
+          swipe_start.value = null;
           manager.fail();
         }
       }
     })
+    .onTouchesMove((event, manager) => {
+      if (swipe_start.value && is_vertical_drag(swipe_start.value, event.allTouches[0])) {
+        manager.fail();
+      }
+    })
     .onEnd((event, success) => {
-      if (success && is_back_swipe(event)) {
+      if (success && swipe_start.value && is_back_swipe(swipe_start.value, event)) {
         scheduleOnRN(go_back);
       }
     });
@@ -179,6 +193,7 @@ export function use_timeline_transition({ navigation, animate_photo, post, initi
     viewport_ref,
     photo_ref,
     swipe_back,
+    pager_gesture: can_swipe_back ? Gesture.Native().requireExternalGestureToFail(swipe_back) : undefined,
     is_moving,
     photo_style,
     canvas_style,

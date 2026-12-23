@@ -4,6 +4,9 @@ import { MenuView } from '@react-native-menu/menu';
 import PopupMenuAndroid from '@react-native/popup-menu-android';
 
 import { use_theme } from '../theme/theme';
+import { sf_symbol } from './Icon';
+
+export const separate_browser_action = Platform.OS === 'ios';
 
 export default function ContextMenu({ actions = [], on_action, open_on_long_press = true, children }) {
   const theme = use_theme();
@@ -42,6 +45,8 @@ export default function ContextMenu({ actions = [], on_action, open_on_long_pres
   const ios_actions = actions.map(action => ({
     id: action.id,
     title: action.title,
+    image: action.icon ? sf_symbol(action.icon) : undefined,
+    imageColor: action.destructive ? theme.colors.danger : theme.colors.ink,
     attributes: action.destructive ? { destructive: true } : undefined,
   }));
 

@@ -16,18 +16,11 @@ export function photo_layout_ready(viewport) {
   return !uses_photo_stack || viewport?.top > 0;
 }
 
-export function photo_transition_options(navigation) {
+export function photo_transition_options() {
   if (uses_photo_stack) {
     return {
       contentStyle: { backgroundColor: 'transparent' },
       gestureEnabled: false,
-      unstable_headerLeftItems: ({ tintColor }) => [{
-        type: 'button',
-        label: 'Back',
-        icon: { type: 'sfSymbol', name: 'chevron.backward' },
-        tintColor,
-        onPress: () => navigation.goBack(),
-      }],
     };
   }
 

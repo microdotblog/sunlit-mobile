@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { is_back_swipe, is_single_back, matches_photo, photo_offset } from './timelinePhoto';
+import { is_back_swipe, is_single_back, is_vertical_drag, matches_photo, photo_offset } from './timelinePhoto';
 
 describe('matches_photo', () => {
   const source = { id: '42', index: 1, url: 'coast.jpg' };
@@ -49,21 +49,39 @@ describe('is_single_back', () => {
   });
 });
 
-describe('is_back_swipe', () => {
+describe('timeline photo gestures', () => {
+  const start = { absoluteX: 60, absoluteY: 574 };
+
+  function swipe(dx, dy, velocityX) {
+    return is_back_swipe(start, { absoluteX: start.absoluteX + dx, absoluteY: start.absoluteY + dy, velocityX });
+  }
+
+  it('counts movement before the pan recognizer activates', () => {
+    const end = { absoluteX: 326, absoluteY: 574, translationX: 0, translationY: 0, velocityX: 0 };
+    expect(is_back_swipe(start, end)).toBe(true);
+  });
+
+  it('yields to scrolling but allows vertical drift on a right swipe', () => {
+    expect(is_vertical_drag(start, { absoluteX: 63, absoluteY: 570 })).toBe(false);
+    expect(is_vertical_drag(start, { absoluteX: 67, absoluteY: 556 })).toBe(true);
+    expect(is_vertical_drag(start, { absoluteX: 300, absoluteY: 597 })).toBe(false);
+    expect(swipe(240, 23, 0)).toBe(true);
+  });
+
   it('accepts a deliberate right swipe or a shorter quick flick', () => {
-    expect(is_back_swipe({ translationX: 94, translationY: -20, velocityX: 0 })).toBe(true);
-    expect(is_back_swipe({ translationX: 45, translationY: 8, velocityX: 950 })).toBe(true);
+    expect(swipe(94, -20, 0)).toBe(true);
+    expect(swipe(45, 8, 950)).toBe(true);
   });
 
   it('ignores short drags and vertical or diagonal scrolling', () => {
-    expect(is_back_swipe({ translationX: 45, translationY: 8, velocityX: 180 })).toBe(false);
-    expect(is_back_swipe({ translationX: 12, translationY: 0, velocityX: 950 })).toBe(false);
-    expect(is_back_swipe({ translationX: 85, translationY: -220, velocityX: 350 })).toBe(false);
-    expect(is_back_swipe({ translationX: 100, translationY: 90, velocityX: 920 })).toBe(false);
+    expect(swipe(45, 8, 180)).toBe(false);
+    expect(swipe(12, 0, 950)).toBe(false);
+    expect(swipe(85, -220, 350)).toBe(false);
+    expect(swipe(100, 90, 920)).toBe(false);
   });
 
   it('ignores left swipes and swipes that reverse direction before release', () => {
-    expect(is_back_swipe({ translationX: -120, translationY: 4, velocityX: -850 })).toBe(false);
-    expect(is_back_swipe({ translationX: 100, translationY: 5, velocityX: -520 })).toBe(false);
+    expect(swipe(-120, 4, -850)).toBe(false);
+    expect(swipe(100, 5, -520)).toBe(false);
   });
 });

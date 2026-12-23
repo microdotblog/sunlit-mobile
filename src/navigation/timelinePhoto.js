@@ -15,11 +15,20 @@ export function is_single_back(action) {
   return action.type === 'GO_BACK' || (action.type === 'POP' && action.payload?.count === 1);
 }
 
-export function is_back_swipe({ translationX, translationY, velocityX }) {
+export function is_vertical_drag(start, touch) {
   'worklet';
-  const horizontal = translationX > Math.abs(translationY) * 1.5;
-  const quick_swipe = translationX >= 32 && velocityX >= 800;
-  return horizontal && velocityX > -300 && (translationX >= 72 || quick_swipe);
+  const dy = Math.abs(touch.absoluteY - start.absoluteY);
+  return dy > 8 && dy > Math.abs(touch.absoluteX - start.absoluteX);
+}
+
+export function is_back_swipe(start, end) {
+  'worklet';
+  // iOS can reset translation to zero when the pan activates.
+  const dx = end.absoluteX - start.absoluteX;
+  const dy = end.absoluteY - start.absoluteY;
+  const horizontal = dx > Math.abs(dy) * 1.5;
+  const quick_swipe = dx >= 32 && end.velocityX >= 800;
+  return horizontal && end.velocityX > -300 && (dx >= 72 || quick_swipe);
 }
 
 export function photo_offset(source, destination, viewport) {

@@ -129,7 +129,7 @@ function OverlayButton({ icon, label, on_press }) {
       onPress={on_press}
       style={styles.overlay_button}
     >
-      <Icon color="#FFFFFF" name={icon} size={24} />
+      <Icon color="#FFFFFF" name={icon} scale_to_fit size={24} />
     </Pressable>
   );
 }

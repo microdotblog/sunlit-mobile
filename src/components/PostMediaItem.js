@@ -6,6 +6,8 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import Icon from '../platform/Icon';
 import { use_theme } from '../theme/theme';
 
+const MAX_TAP_DISTANCE = 10;
+
 export default function PostMediaItem({
   media,
   blurhash = null,
@@ -18,11 +20,30 @@ export default function PostMediaItem({
 }) {
   const theme = use_theme();
   const [is_playing, set_is_playing] = React.useState(false);
+  const press_start = React.useRef(null);
   const is_video = Boolean(media.video_url);
   const placeholder = resolve_placeholder(blurhash);
   const background_color = content_fit === 'contain' || !media.url ? '#000000' : theme.colors.surface;
 
-  function handle_press() {
+  function start_press({ nativeEvent }) {
+    press_start.current = { x: nativeEvent.pageX, y: nativeEvent.pageY, moved: false };
+  }
+
+  function track_movement({ nativeEvent }) {
+    const start = press_start.current;
+    if (start && Math.hypot(nativeEvent.pageX - start.x, nativeEvent.pageY - start.y) > MAX_TAP_DISTANCE) {
+      start.moved = true;
+    }
+  }
+
+  function handle_press(event) {
+    if (event.nativeEvent.pageX != null) {
+      track_movement(event);
+      if (press_start.current?.moved) {
+        return;
+      }
+    }
+
     if (is_video && !is_playing) {
       set_is_playing(true);
     } else if (on_press) {
@@ -37,6 +58,8 @@ export default function PostMediaItem({
       delayLongPress={350}
       onLongPress={on_long_press}
       onPress={handle_press}
+      onPressMove={track_movement}
+      onTouchStart={start_press}
       style={[styles.frame, { backgroundColor: background_color, height, width }]}
     >
       {is_video && is_playing ? (

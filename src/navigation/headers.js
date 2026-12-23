@@ -4,7 +4,7 @@ import { HeaderTitle } from '@react-navigation/elements';
 import { observer } from 'mobx-react';
 
 import Avatar from '../components/Avatar';
-import { allow_tab_title_scaling } from '../platform/headers';
+import { allow_tab_title_scaling, more_button_style } from '../platform/headers';
 import Icon from '../platform/Icon';
 import Auth from '../stores/Auth';
 import { use_theme } from '../theme/theme';
@@ -48,9 +48,9 @@ export function HeaderIconButton({ icon, label, on_press }) {
       android_ripple={{ borderless: true, color: theme.colors.selection, radius: 20 }}
       hitSlop={6}
       onPress={on_press}
-      style={styles.header_button}
+      style={[styles.header_button, icon === 'more' && more_button_style]}
     >
-      <Icon color={theme.colors.ink} name={icon} size={24} />
+      <Icon color={theme.colors.ink} name={icon} scale_to_fit={icon === 'more'} size={24} />
     </Pressable>
   );
 }

@@ -9,8 +9,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Sortable from 'react-native-sortables';
 
 import { pick_media } from '../components/mediaPicker';
+import { HeaderIconButton } from '../navigation/headers';
 import { open_in_browser } from '../navigation/links';
 import ContextMenu from '../platform/ContextMenu';
+import { composer_header_options } from '../platform/headers';
 import Icon from '../platform/Icon';
 import AppStore from '../stores/App';
 import Composer from '../stores/Composer';
@@ -25,6 +27,7 @@ function ComposerScreen({ navigation }) {
   const theme = use_theme();
   const insets = useSafeAreaInsets();
   const has_content = Composer.has_content();
+  const can_post = Composer.can_post() && !Composer.is_posting;
   const [posted_location, set_posted_location] = React.useState(null);
 
   React.useEffect(() => {
@@ -32,10 +35,15 @@ function ComposerScreen({ navigation }) {
   }, []);
 
   React.useLayoutEffect(() => {
-    navigation.setOptions({
-      headerRight: () => <PostButton on_post={post} />,
-    });
-  }, [navigation]);
+    const on_cancel = () => navigation.goBack();
+    navigation.setOptions(composer_header_options(
+      { on_cancel, on_post: post, can_post, accent: theme.colors.accent },
+      {
+        headerLeft: () => <HeaderIconButton icon="close" label="Close" on_press={on_cancel} />,
+        headerRight: () => <PostButton is_enabled={can_post} on_post={post} />,
+      },
+    ));
+  }, [navigation, can_post, theme.colors.accent]);
 
   React.useEffect(() => {
     if (posted_location == null) {
@@ -118,7 +126,7 @@ function ComposerScreen({ navigation }) {
           onPress={add_section}
           style={[styles.add_section, { borderColor: theme.colors.line }]}
         >
-          <Icon color={theme.colors.accent} name="add_photo" size={22} />
+          <Icon color={theme.colors.accent} name={sections.length > 0 ? 'add_section' : 'add_photo'} size={22} />
           <Text style={[styles.add_section_label, { color: theme.colors.accent }]}>
             {sections.length > 0 ? 'Add a new section' : 'Add photos'}
           </Text>
@@ -222,9 +230,8 @@ function Badge({ label }) {
   );
 }
 
-const PostButton = observer(function PostButton({ on_post }) {
+function PostButton({ is_enabled, on_post }) {
   const theme = use_theme();
-  const is_enabled = Composer.can_post() && !Composer.is_posting;
 
   return (
     <Pressable
@@ -238,7 +245,7 @@ const PostButton = observer(function PostButton({ on_post }) {
       <Text style={[styles.post_label, { color: theme.colors.on_accent }]}>Post</Text>
     </Pressable>
   );
-});
+}
 
 const DestinationBar = observer(function DestinationBar({ navigation }) {
   const theme = use_theme();

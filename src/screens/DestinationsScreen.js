@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, Text } from 'react-native';
 import { observer } from 'mobx-react';
 
 import { LoadingState, MessageState } from '../components/ListStates';
@@ -9,12 +9,6 @@ import AppStore from '../stores/App';
 import Destinations from '../stores/Destinations';
 import ExternalBlogs from '../stores/ExternalBlogs';
 import { use_theme } from '../theme/theme';
-
-const KIND_LABELS = {
-  microblog: 'Micro.blog',
-  micropub: 'Micropub',
-  xmlrpc: 'WordPress / XML-RPC',
-};
 
 function DestinationsScreen({ navigation, route }) {
   const theme = use_theme();
@@ -111,12 +105,9 @@ function TargetRow({ target, is_selected, on_press, on_remove, theme }) {
           onPress={on_press}
           style={[styles.row, { borderBottomColor: theme.colors.line }]}
         >
-          <View style={styles.copy}>
-            <Text numberOfLines={1} style={[styles.name, { color: theme.colors.ink }]}>
-              {target.name}
-            </Text>
-            <Text style={[styles.kind, { color: theme.colors.ink_soft }]}>{KIND_LABELS[target.kind]}</Text>
-          </View>
+          <Text numberOfLines={1} style={[styles.name, { color: theme.colors.ink }]}>
+            {target.name}
+          </Text>
           {is_selected ? <Icon color={theme.colors.accent} name="check" size={22} /> : null}
         </Pressable>
       )}
@@ -134,14 +125,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
   },
-  copy: {
-    flex: 1,
-  },
   name: {
+    flex: 1,
     fontSize: 16,
-  },
-  kind: {
-    fontSize: 13,
   },
   add_label: {
     fontSize: 16,

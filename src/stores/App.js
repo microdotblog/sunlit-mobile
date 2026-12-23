@@ -1,6 +1,7 @@
-import { Platform, Share, ToastAndroid } from 'react-native';
+import { Platform, ToastAndroid } from 'react-native';
 import { flow, types } from 'mobx-state-tree';
 
+import { share_url } from '../platform/shareUrl';
 import Auth from './Auth';
 import Destinations from './Destinations';
 import ExternalBlogs from './ExternalBlogs';
@@ -59,7 +60,7 @@ const AppStore = types
 
       self.is_sharing = true;
       try {
-        yield Share.share({ message: url, url });
+        yield share_url(url);
       } catch {
         self.show_toast('Could not share the link');
       } finally {

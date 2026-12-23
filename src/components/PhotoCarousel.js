@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { observer } from 'mobx-react';
+import { GestureDetector } from 'react-native-gesture-handler';
 
 import { MAX_CARD_PHOTO_HEIGHT } from '../theme/theme';
 import MediaPager from './MediaPager';
@@ -10,7 +11,7 @@ export function carousel_height(post, width) {
   return Math.min(Math.round(width * post.aspect_ratio), MAX_CARD_PHOTO_HEIGHT);
 }
 
-function PhotoCarousel({ post, width, on_press, on_long_press, initial_index = 0, on_page_change, on_display }) {
+function PhotoCarousel({ post, width, on_press, on_long_press, initial_index = 0, on_page_change, on_display, pager_gesture }) {
   const [page_index, set_page_index] = React.useState(initial_index);
   const height = carousel_height(post, width);
   const media = post.media;
@@ -37,16 +38,20 @@ function PhotoCarousel({ post, width, on_press, on_long_press, initial_index = 0
     );
   }
 
+  const pager = (
+    <MediaPager
+      key={width}
+      media={media}
+      on_page_change={change_page}
+      page_index={current_index}
+      render_item={render_item}
+      width={width}
+    />
+  );
+
   return (
     <View style={{ height, width }}>
-      <MediaPager
-        key={width}
-        media={media}
-        on_page_change={change_page}
-        page_index={current_index}
-        render_item={render_item}
-        width={width}
-      />
+      {has_pages && pager_gesture ? <GestureDetector gesture={pager_gesture}>{pager}</GestureDetector> : pager}
       {has_pages ? <PageDots count={media.length} index={current_index} /> : null}
     </View>
   );
