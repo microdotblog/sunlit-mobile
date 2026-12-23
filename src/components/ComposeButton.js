@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { observer } from 'mobx-react';
 
 import ContextMenu from '../platform/ContextMenu';
+import { TabHeaderButton } from '../platform/headers';
 import Icon from '../platform/Icon';
 import AppStore from '../stores/App';
 import Auth from '../stores/Auth';
@@ -69,11 +70,13 @@ function ComposeButton({ navigation, in_header = false }) {
 
   if (in_header) {
     return (
-      <Pressable {...button_props} hitSlop={8}>
-        <ContextMenu actions={ACTIONS} on_action={handle_action}>
-          {() => <Icon color={theme.colors.ink} name="compose" scale_to_fit size={28} />}
-        </ContextMenu>
-      </Pressable>
+      <ContextMenu actions={ACTIONS} on_action={handle_action} accessibilityRole="button">
+        {() => (
+          <TabHeaderButton {...button_props}>
+            <Icon color={theme.colors.ink} name="compose" scale_to_fit size={28} />
+          </TabHeaderButton>
+        )}
+      </ContextMenu>
     );
   }
 

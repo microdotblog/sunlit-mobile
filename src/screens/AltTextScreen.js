@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { observer } from 'mobx-react';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
+import { editor_header_options } from '../platform/headers';
 import Composer from '../stores/Composer';
 import { use_theme } from '../theme/theme';
 
@@ -15,13 +16,16 @@ function AltTextScreen({ navigation, route }) {
   const [alt, set_alt] = React.useState(media ? media.alt : '');
 
   React.useLayoutEffect(() => {
-    navigation.setOptions({
-      headerRight: () => (
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={save} style={styles.save}>
-          <Text style={[styles.save_label, { color: theme.colors.accent }]}>Save</Text>
-        </Pressable>
-      ),
-    });
+    navigation.setOptions(editor_header_options(
+      { on_cancel: () => navigation.goBack(), label: 'Save', on_confirm: save, accent: theme.colors.accent },
+      {
+        headerRight: () => (
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={save} style={styles.save}>
+            <Text style={[styles.save_label, { color: theme.colors.accent }]}>Save</Text>
+          </Pressable>
+        ),
+      },
+    ));
   });
 
   function save() {

@@ -77,8 +77,16 @@ function SettingsScreen({ navigation }) {
       <SettingsRow label="sunlit.io" on_press={() => open_in_browser(CREDITS_URL)} />
       <SettingsRow label="help.micro.blog" on_press={() => open_in_browser(HELP_URL)} />
       <SettingsRow label="Version" value={version} />
-      <SectionLabel title="Account" />
-      <SettingsRow is_destructive label="Sign out of Micro.blog" on_press={confirm_sign_out} />
+      <Pressable
+        accessibilityRole="button"
+        onPress={confirm_sign_out}
+        style={({ pressed }) => [
+          styles.sign_out,
+          { backgroundColor: pressed ? theme.colors.line : theme.colors.surface },
+        ]}
+      >
+        <Text style={[styles.sign_out_label, { color: theme.colors.danger }]}>Sign out of Micro.blog</Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -89,9 +97,8 @@ function SectionLabel({ title }) {
   return <Text style={[styles.section_label, { color: theme.colors.ink }]}>{title}</Text>;
 }
 
-function SettingsRow({ label, value, on_press, is_destructive = false, is_picker = false }) {
+function SettingsRow({ label, value, on_press, is_picker = false }) {
   const theme = use_theme();
-  const label_color = is_destructive ? theme.colors.danger : theme.colors.ink;
 
   return (
     <Pressable
@@ -101,7 +108,7 @@ function SettingsRow({ label, value, on_press, is_destructive = false, is_picker
       onPress={on_press}
       style={styles.row}
     >
-      <Text style={[styles.row_label, { color: label_color }]}>{label}</Text>
+      <Text style={[styles.row_label, { color: theme.colors.ink }]}>{label}</Text>
       {value || is_picker ? (
         <View style={styles.row_detail}>
           {value ? <Text style={[styles.row_value, { color: theme.colors.ink_soft }]}>{value}</Text> : null}
@@ -164,6 +171,20 @@ const styles = StyleSheet.create({
   row_value: {
     flexShrink: 1,
     fontSize: 15,
+  },
+  sign_out: {
+    alignSelf: 'center',
+    borderRadius: 16,
+    justifyContent: 'center',
+    marginHorizontal: 16,
+    marginTop: 24,
+    minHeight: 52,
+    paddingHorizontal: 24,
+    paddingVertical: 14,
+  },
+  sign_out_label: {
+    fontSize: 16,
+    textAlign: 'center',
   },
 });
 

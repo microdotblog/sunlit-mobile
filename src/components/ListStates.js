@@ -8,7 +8,7 @@ export function LoadingState() {
 
   return (
     <View style={styles.center}>
-      <ActivityIndicator color={theme.colors.accent} size="large" />
+      <ActivityIndicator color={theme.colors.accent} size="large" style={styles.spinner} />
     </View>
   );
 }
@@ -56,6 +56,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 32,
     paddingVertical: 48,
+  },
+  spinner: {
+    bottom: '8%',
   },
   title: {
     fontSize: 18,

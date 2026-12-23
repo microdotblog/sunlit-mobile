@@ -8,7 +8,7 @@ import { sf_symbol } from './Icon';
 
 export const separate_browser_action = Platform.OS === 'ios';
 
-export default function ContextMenu({ actions = [], on_action, open_on_long_press = true, children }) {
+export default function ContextMenu({ actions = [], on_action, open_on_long_press = true, accessibilityRole, children }) {
   const theme = use_theme();
   const android_menu_ref = React.useRef(null);
   const menu_titles = React.useMemo(() => actions.map(action => action.title), [actions]);
@@ -52,6 +52,7 @@ export default function ContextMenu({ actions = [], on_action, open_on_long_pres
 
   return (
     <MenuView
+      accessibilityRole={accessibilityRole}
       actions={ios_actions}
       onPressAction={({ nativeEvent }) => on_action(nativeEvent.event)}
       shouldOpenOnLongPress={open_on_long_press}

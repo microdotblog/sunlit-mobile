@@ -101,7 +101,7 @@
     "ios": {
       "bundleIdentifier": "blog.micro.sunlit",
       "version": "4.1",
-      "buildNumber": "552",
+      "buildNumber": "554",
       "config": {
         "usesNonExemptEncryption": false
       },

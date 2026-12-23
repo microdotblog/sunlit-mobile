@@ -9,12 +9,14 @@ import { sf_symbol } from './Icon';
 
 export const Tabs = createNativeBottomTabNavigator();
 export const tab_navigator_props = {
-  screenLayout: ({ children, options }) => (
-    <SafeAreaView edges={{ left: true, right: true, bottom: !options.headerShown }}>
-      {children}
-    </SafeAreaView>
-  ),
+  screenLayout: ({ children, options }) => options.headerShown ? (
+    <SafeAreaView edges={{ left: true, right: true }}>{children}</SafeAreaView>
+  ) : children,
 };
+
+export function WelcomeSafeArea({ children }) {
+  return <SafeAreaView edges={{ top: true, bottom: true, left: true, right: true }}>{children}</SafeAreaView>;
+}
 
 export function tab_options({ name, theme, navigation, account_button }) {
   const options = {
@@ -28,7 +30,7 @@ export function tab_options({ name, theme, navigation, account_button }) {
     tabBarIcon: { type: 'sfSymbol', name: sf_symbol(name.toLowerCase()) },
   };
 
-  if (account_button && (name === 'Timeline' || name === 'Discover')) {
+  if (account_button && ['Timeline', 'Mentions', 'Discover'].includes(name)) {
     options.headerRight = () => <ComposeButton in_header navigation={navigation} />;
   } else if (name === 'Places') {
     options.unstable_headerRightItems = () => [{

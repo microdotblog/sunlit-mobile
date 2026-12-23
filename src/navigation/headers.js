@@ -4,7 +4,7 @@ import { HeaderTitle } from '@react-navigation/elements';
 import { observer } from 'mobx-react';
 
 import Avatar from '../components/Avatar';
-import { allow_tab_title_scaling, more_button_style } from '../platform/headers';
+import { allow_tab_title_scaling, more_button_style, TabHeaderButton } from '../platform/headers';
 import Icon from '../platform/Icon';
 import Auth from '../stores/Auth';
 import { use_theme } from '../theme/theme';
@@ -25,14 +25,12 @@ function AccountButtonView({ navigation }) {
   }
 
   return (
-    <Pressable
+    <TabHeaderButton
       accessibilityLabel="Your profile"
-      accessibilityRole="button"
-      hitSlop={8}
       onPress={() => navigation.navigate('Profile', { username: Auth.profile_username })}
     >
       <Avatar size={32} uri={Auth.profile_photo || ''} />
-    </Pressable>
+    </TabHeaderButton>
   );
 }
 

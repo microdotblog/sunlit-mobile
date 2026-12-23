@@ -181,7 +181,7 @@ const SearchResults = observer(function SearchResults({ navigation, query, on_ch
 
   function render_body() {
     if (!has_query) {
-      return <MessageState message="Search for people by name or username." />;
+      return null;
     }
 
     if (list?.is_loading && users.length === 0) {

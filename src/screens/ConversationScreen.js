@@ -313,7 +313,7 @@ const ReplyBar = observer(function ReplyBar({ reply_to_id, posts }) {
           {is_sending ? (
             <ActivityIndicator color={theme.colors.accent} />
           ) : (
-            <Icon color={theme.colors.accent} name="send" size={24} />
+            <Icon color={theme.colors.accent} name="send" scale_to_fit size={26} />
           )}
         </Pressable>
       </View>

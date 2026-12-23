@@ -12,7 +12,7 @@ import { pick_media } from '../components/mediaPicker';
 import { HeaderIconButton } from '../navigation/headers';
 import { open_in_browser } from '../navigation/links';
 import ContextMenu from '../platform/ContextMenu';
-import { composer_header_options } from '../platform/headers';
+import { editor_header_options } from '../platform/headers';
 import Icon from '../platform/Icon';
 import AppStore from '../stores/App';
 import Composer from '../stores/Composer';
@@ -36,8 +36,8 @@ function ComposerScreen({ navigation, after_dismiss }) {
 
   React.useLayoutEffect(() => {
     const on_cancel = () => navigation.goBack();
-    navigation.setOptions(composer_header_options(
-      { on_cancel, on_post: post, can_post, accent: theme.colors.accent },
+    navigation.setOptions(editor_header_options(
+      { on_cancel, label: 'Post', on_confirm: post, disabled: !can_post, accent: theme.colors.accent },
       {
         headerLeft: () => <HeaderIconButton icon="close" label="Close" on_press={on_cancel} />,
         headerRight: () => <PostButton is_enabled={can_post} on_post={post} />,
@@ -308,9 +308,9 @@ function build_media_actions(media, can_crop) {
   }
 
   if (media.alt) {
-    actions.push({ id: 'description', title: 'Edit description' });
+    actions.push({ id: 'description', title: 'Edit Description' });
   } else {
-    actions.push({ id: 'description', title: 'Add description' });
+    actions.push({ id: 'description', title: 'Add Description' });
   }
 
   actions.push({ destructive: true, id: 'remove', title: 'Remove' });

@@ -1,27 +1,41 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { observer } from 'mobx-react';
-import Animated, { useSharedValue } from 'react-native-reanimated';
+import Animated, { useReducedMotion, useSharedValue } from 'react-native-reanimated';
 
+import { TimelinePhoto } from '../navigation/timelinePhoto';
 import ContextMenu from '../platform/ContextMenu';
+import { push_timeline_photo, supports_photo_transition } from '../platform/photoTransition';
 import { use_theme } from '../theme/theme';
 import Avatar from './Avatar';
 import PhotoCarousel from './PhotoCarousel';
 import { build_post_actions, perform_post_action } from './postActions';
 
-function TimelineCard({ post, width, navigation, on_open_photo }) {
+function TimelineCard({ post, width, navigation }) {
   const theme = use_theme();
   const actions = build_post_actions(post);
+  const timeline_photo = React.useContext(TimelinePhoto);
+  const reduce_motion = useReducedMotion();
   const card_ref = React.useRef(null);
   const card_opacity = useSharedValue(1);
 
   function open_conversation(index) {
     const media = post.media[index];
-    if (on_open_photo && media?.url && !media.video_url) {
-      on_open_photo({ id: post.id, index, url: media.url, card_ref, card_opacity });
-    } else {
+    if (!supports_photo_transition || !media?.url || media.video_url) {
       navigation.push('Conversation', { id: post.id });
+      return;
     }
+
+    if (!navigation.isFocused() || timeline_photo.current) {
+      return;
+    }
+
+    const animate_photo = !reduce_motion && Boolean(card_ref.current);
+    if (animate_photo) {
+      timeline_photo.current = { id: post.id, index, url: media.url, card_ref, card_opacity };
+    }
+
+    push_timeline_photo(navigation, { id: post.id, index, animate_photo });
   }
 
   return (

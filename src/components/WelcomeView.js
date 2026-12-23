@@ -3,10 +3,10 @@ import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, Sc
 import { Image } from 'expo-image';
 import { observer } from 'mobx-react';
 import Animated, { Easing, FadeInUp, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AuthBackground from './auth/AuthBackground';
 import { open_in_browser } from '../navigation/links';
+import { WelcomeSafeArea } from '../platform/tabs';
 import Auth from '../stores/Auth';
 import { use_theme } from '../theme/theme';
 
@@ -72,7 +72,7 @@ function WelcomeView() {
   return (
     <View style={[styles.screen, { backgroundColor: theme.colors.canvas }]}>
       <AuthBackground theme={theme} />
-      <SafeAreaView edges={['top']} style={styles.safe_area}>
+      <WelcomeSafeArea>
         <ScrollView bounces={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <Animated.View entering={FadeInUp.duration(680)} style={styles.hero}>
             <Image source={APP_ICON} style={styles.app_icon} />
@@ -115,7 +115,7 @@ function WelcomeView() {
             <LegalLinks theme={theme} />
           </Animated.View>
         </ScrollView>
-      </SafeAreaView>
+      </WelcomeSafeArea>
 
       <TokenSignInModal
         error_message={modal_error_message}
@@ -291,9 +291,6 @@ function TokenSignInModal({ error_message = null, is_signing_in = false, on_canc
 
 const styles = StyleSheet.create({
   screen: {
-    flex: 1,
-  },
-  safe_area: {
     flex: 1,
   },
   content: {

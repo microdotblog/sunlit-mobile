@@ -1,6 +1,7 @@
 import React from 'react';
-import { Platform, Pressable, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, useWindowDimensions, View } from 'react-native';
 import { HeaderTitle } from '@react-navigation/elements';
+import { BorderlessButton } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SFSymbol } from 'react-native-sfsymbols';
 
@@ -10,7 +11,22 @@ export const tab_actions_in_header = Platform.OS === 'ios';
 export const allow_tab_title_scaling = Platform.OS !== 'ios';
 export const more_button_style = Platform.OS === 'ios' ? { marginRight: 0, width: 36 } : undefined;
 
-export function composer_header_options({ on_cancel, on_post, can_post, accent }, fallback) {
+export function TabHeaderButton({ accessibilityHint, accessibilityLabel, children, onPress }) {
+  const accessibility = { accessibilityHint, accessibilityLabel, accessibilityRole: 'button' };
+
+  // iOS 26 treats taps on plain views as scroll-to-top taps on the navigation bar.
+  if (Platform.OS === 'ios' && Number.parseInt(Platform.Version, 10) >= 26) {
+    return (
+      <BorderlessButton hitSlop={8} onPress={onPress}>
+        <View accessible {...accessibility}>{children}</View>
+      </BorderlessButton>
+    );
+  }
+
+  return <Pressable {...accessibility} hitSlop={8} onPress={onPress}>{children}</Pressable>;
+}
+
+export function editor_header_options({ on_cancel, label, on_confirm, disabled = false, accent }, fallback) {
   if (Platform.OS !== 'ios') {
     return fallback;
   }
@@ -24,11 +40,11 @@ export function composer_header_options({ on_cancel, on_post, can_post, accent }
     }],
     unstable_headerRightItems: () => [{
       type: 'button',
-      label: 'Post',
+      label,
       variant: Number.parseInt(Platform.Version, 10) >= 26 ? 'prominent' : 'done',
       tintColor: accent,
-      disabled: !can_post,
-      onPress: on_post,
+      disabled,
+      onPress: on_confirm,
     }],
   };
 }
