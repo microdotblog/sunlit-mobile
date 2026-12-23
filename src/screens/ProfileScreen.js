@@ -9,7 +9,7 @@ import { grid_layout } from '../components/PhotoGrid';
 import PhotoTile from '../components/PhotoTile';
 import { use_post_list } from '../components/usePostList';
 import { HeaderIconButton } from '../navigation/headers';
-import { open_in_browser, share_url } from '../navigation/links';
+import { open_in_browser } from '../navigation/links';
 import AppStore from '../stores/App';
 import Auth from '../stores/Auth';
 import Posts from '../stores/Posts';
@@ -33,7 +33,7 @@ function ProfileScreen({ navigation, route }) {
       title: `@${username}`,
       headerRight: () => (
         <View style={styles.header_actions}>
-          <HeaderIconButton icon="share" label="Share profile" on_press={() => share_url(profile_url)} />
+          <HeaderIconButton icon="share" label="Share profile" on_press={() => AppStore.share_url(profile_url)} />
           {is_you ? (
             <HeaderIconButton icon="settings" label="Settings" on_press={() => navigation.navigate('Settings')} />
           ) : null}

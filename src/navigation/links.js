@@ -1,4 +1,4 @@
-import { Linking, Share } from 'react-native';
+import { Linking } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 
 const MICRO_BLOG_HOSTS = new Set(['micro.blog', 'www.micro.blog']);
@@ -37,11 +37,5 @@ export async function open_in_browser(href) {
     }
   } catch (error) {
     console.error('Could not open link.', error);
-  }
-}
-
-export function share_url(url) {
-  if (url) {
-    Share.share({ message: url, url });
   }
 }

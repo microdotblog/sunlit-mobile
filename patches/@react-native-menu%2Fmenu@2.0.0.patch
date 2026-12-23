@@ -169,3 +169,35 @@ index a54e619eb39e3402fa63f2ee4f734063d4f8fc58..3d8d59e435b69f15c5298bca466ad1ca
 +            }
 +        }
      }
+diff --git a/ios/Shared/MenuViewImplementation.swift b/ios/Shared/MenuViewImplementation.swift
+--- a/ios/Shared/MenuViewImplementation.swift
++++ b/ios/Shared/MenuViewImplementation.swift
+@@ -70,3 +70,28 @@
++    private weak var menuBackdrop: UIView?
++
++    public override func didMoveToWindow() {
++        super.didMoveToWindow()
++        if window == nil {
++            menuBackdrop?.removeFromSuperview()
++        }
++    }
++
++    public override func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willDisplayMenuFor configuration: UIContextMenuConfiguration, animator: UIContextMenuInteractionAnimating?) {
++        super.contextMenuInteraction(interaction, willDisplayMenuFor: configuration, animator: animator)
++        guard interaction.menuAppearance == .compact,
++              let controller = interaction.view?.reactViewController(),
++              let host = (controller.navigationController ?? controller).viewIfLoaded else { return }
++
++        // Keep the dismissal touch off React Native pressables, below UIKit's menu.
++        menuBackdrop?.removeFromSuperview()
++        let backdrop = UIView(frame: host.bounds)
++        backdrop.autoresizingMask = [.flexibleWidth, .flexibleHeight]
++        host.addSubview(backdrop)
++        menuBackdrop = backdrop
++    }
++
+     public override func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willEndFor configuration: UIContextMenuConfiguration, animator: UIContextMenuInteractionAnimating?) {
++        super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
++        menuBackdrop?.removeFromSuperview()
+         sendMenuClose()
+     }

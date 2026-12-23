@@ -5,6 +5,7 @@ import { observer } from 'mobx-react';
 import { compact_header, use_tab_header_height } from '../platform/headers';
 import { photo_transition_options, uses_photo_stack } from '../platform/photoTransition';
 import { SHOW_PLACES_TAB } from '../platform/places';
+import { share_sheet_layout } from '../platform/shareSheet';
 import { Tabs, tab_navigator_props, tab_options } from '../platform/tabs';
 import AltTextScreen from '../screens/AltTextScreen';
 import CheckInDelayScreen from '../screens/CheckInDelayScreen';
@@ -122,7 +123,7 @@ function PhotoStack() {
   const options = use_stack_options();
 
   return (
-    <Stack.Navigator screenOptions={options}>
+    <Stack.Navigator screenLayout={share_sheet_layout} screenOptions={options}>
       {detail_screens()}
     </Stack.Navigator>
   );
@@ -132,7 +133,7 @@ function RootStack({ show_places }) {
   const options = use_stack_options();
 
   return (
-    <Stack.Navigator screenOptions={options}>
+    <Stack.Navigator screenLayout={share_sheet_layout} screenOptions={options}>
       <Stack.Screen component={Home} name="Home" options={{ headerShown: false }} />
       {detail_screens()}
       {uses_photo_stack ? (

@@ -1,4 +1,4 @@
-import { Platform, ToastAndroid } from 'react-native';
+import { Platform, Share, ToastAndroid } from 'react-native';
 import { flow, types } from 'mobx-state-tree';
 
 import Auth from './Auth';
@@ -18,6 +18,7 @@ const AppStore = types
   })
   .volatile(() => ({
     did_start: false,
+    is_sharing: false,
     toast_timeout_id: null,
   }))
   .actions(self => ({
@@ -50,6 +51,21 @@ const AppStore = types
       Session.stop();
       self.clear_toast();
     },
+
+    share_url: flow(function* (url) {
+      if (!url || self.is_sharing) {
+        return;
+      }
+
+      self.is_sharing = true;
+      try {
+        yield Share.share({ message: url, url });
+      } catch {
+        self.show_toast('Could not share the link');
+      } finally {
+        self.is_sharing = false;
+      }
+    }),
 
     show_toast(message = '') {
       const trimmed_message = `${message || ''}`.trim();

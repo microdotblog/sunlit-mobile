@@ -4,6 +4,7 @@ import { HeaderTitle } from '@react-navigation/elements';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const tab_actions_in_header = Platform.OS === 'ios';
+export const allow_tab_title_scaling = Platform.OS !== 'ios';
 
 export function use_tab_header_height() {
   const { width, height } = useWindowDimensions();

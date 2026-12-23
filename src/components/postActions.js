@@ -1,7 +1,7 @@
 import { Alert } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 
-import { open_in_browser, share_url } from '../navigation/links';
+import { open_in_browser } from '../navigation/links';
 import AppStore from '../stores/App';
 import Destinations from '../stores/Destinations';
 import Auth from '../stores/Auth';
@@ -39,7 +39,7 @@ export async function perform_post_action(navigation, post, action_id, { on_dele
   } else if (action_id === 'bookmark') {
     await toggle_bookmark(post);
   } else if (action_id === 'share') {
-    share_url(post.url);
+    await AppStore.share_url(post.url);
   } else if (action_id === 'copy_link') {
     await Clipboard.setStringAsync(post.url);
     AppStore.show_toast('Link copied');
