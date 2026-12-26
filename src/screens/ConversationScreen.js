@@ -11,9 +11,10 @@ import Avatar from '../components/Avatar';
 import { format_relative_date } from '../components/formatDate';
 import HtmlText from '../components/HtmlText';
 import { LoadingFooter, MessageState } from '../components/ListStates';
-import PhotoCarousel from '../components/PhotoCarousel';
+import PhotoCarousel, { carousel_height } from '../components/PhotoCarousel';
 import PostRow from '../components/PostRow';
 import { use_post_list } from '../components/usePostList';
+import { stop_video } from '../components/useVideoPlayback';
 import { build_post_actions, perform_post_action } from '../components/postActions';
 import { build_reply_text, resolve_recipients } from '../components/replyText';
 import { HeaderIconButton } from '../navigation/headers';
@@ -43,12 +44,14 @@ function ConversationScreen({ navigation, route }) {
 const Conversation = observer(function Conversation({ id, navigation, route }) {
   const theme = use_theme();
   const header_height = useHeaderHeight();
+  const { width } = useWindowDimensions();
   const key = conversation_key(id);
   const list = use_post_list(key, { refresh_on_mount: true });
   const [is_pulling, set_pulling] = React.useState(false);
   const source_post = Posts.get_post(id);
   const thread = list ? list.posts() : [];
   const hero_post = thread.length > 0 ? thread[0] : source_post;
+  const video_height = hero_post?.media.some(item => item.video_url) ? carousel_height(hero_post, width) : 0;
   const replies = thread.slice(1);
   const is_signed_in = Auth.is_signed_in();
   const can_delete = Posts.can_delete(hero_post);
@@ -61,6 +64,12 @@ const Conversation = observer(function Conversation({ id, navigation, route }) {
     initial_index,
     can_swipe_back: typeof route.params?.animate_photo === 'boolean',
   });
+
+  function check_video_visibility({ nativeEvent }) {
+    if (nativeEvent.contentOffset.y >= video_height && navigation.isFocused()) {
+      stop_video(hero_post.id);
+    }
+  }
 
   React.useLayoutEffect(() => {
     if (!hero_post) {
@@ -135,12 +144,14 @@ const Conversation = observer(function Conversation({ id, navigation, route }) {
                   navigation={navigation}
                   post={hero_post}
                   transition={transition}
+                  width={width}
                 />
               ) : null}
               ListHeaderComponentStyle={styles.photo}
               data={replies}
               keyExtractor={item => item.id}
               keyboardShouldPersistTaps="handled"
+              onScroll={video_height ? check_video_visibility : undefined}
               refreshControl={
                 <RefreshControl
                   colors={[theme.colors.accent]}
@@ -162,9 +173,8 @@ const Conversation = observer(function Conversation({ id, navigation, route }) {
   );
 });
 
-const ConversationHero = observer(function ConversationHero({ post, navigation, initial_index, transition }) {
+const ConversationHero = observer(function ConversationHero({ post, navigation, initial_index, transition, width }) {
   const theme = use_theme();
-  const { width } = useWindowDimensions();
 
   return (
     <View>

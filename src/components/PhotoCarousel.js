@@ -29,10 +29,13 @@ function PhotoCarousel({ post, width, on_press, on_long_press, initial_index = 0
       <PostMediaItem
         blurhash={index === 0 ? post.blurhash : null}
         height={height}
+        index={index}
+        is_current={index === current_index}
         media={item}
         on_display={index === initial_index ? on_display : undefined}
         on_long_press={on_long_press}
         on_press={() => on_press(index)}
+        post_id={post.id}
         width={width}
       />
     );

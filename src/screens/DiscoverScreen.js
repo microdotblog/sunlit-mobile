@@ -9,6 +9,7 @@ import { grid_layout } from '../components/PhotoGrid';
 import PhotoTile from '../components/PhotoTile';
 import TimelineCard from '../components/TimelineCard';
 import { use_post_list } from '../components/usePostList';
+import { use_video_viewability } from '../components/useVideoPlayback';
 import UserRow from '../components/UserRow';
 import { tab_actions_in_header } from '../platform/headers';
 import Icon from '../platform/Icon';
@@ -31,6 +32,7 @@ function DiscoverScreen({ navigation }) {
   const theme = use_theme();
   const width = use_tab_width();
   const list_ref = React.useRef(null);
+  const on_viewability_change = use_video_viewability(navigation);
   const [mode, set_mode] = React.useState('grid');
   const [query, set_query] = React.useState('');
   const is_signed_in = Auth.is_signed_in();
@@ -125,6 +127,7 @@ function DiscoverScreen({ navigation }) {
         numColumns={is_grid ? columns : 1}
         onEndReached={() => Posts.load_more(DISCOVER_KEY)}
         onEndReachedThreshold={1.5}
+        onViewableItemsChanged={is_grid ? undefined : on_viewability_change}
         ref={list_ref}
         refreshControl={
           <RefreshControl

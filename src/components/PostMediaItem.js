@@ -1,14 +1,30 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
-import { useVideoPlayer, VideoView } from 'expo-video';
+import { VideoView } from 'expo-video';
 
 import Icon from '../platform/Icon';
 import { use_theme } from '../theme/theme';
+import { use_video_playback } from './useVideoPlayback';
 
 const MAX_TAP_DISTANCE = 10;
 
-export default function PostMediaItem({
+export default function PostMediaItem(props) {
+  if (props.media.video_url) {
+    return <VideoItem {...props} />;
+  }
+  return <MediaItem {...props} />;
+}
+
+function VideoItem(props) {
+  const { post_id, index, is_current, media, on_press } = props;
+  const { player, play } = use_video_playback(post_id, index, media.video_url, is_current);
+
+  return <MediaItem {...props} on_press={player ? on_press : play} player={player} />;
+}
+
+function MediaItem({
+  player,
   media,
   blurhash = null,
   width,
@@ -19,7 +35,6 @@ export default function PostMediaItem({
   on_long_press,
 }) {
   const theme = use_theme();
-  const [is_playing, set_is_playing] = React.useState(false);
   const press_start = React.useRef(null);
   const is_video = Boolean(media.video_url);
   const placeholder = resolve_placeholder(blurhash);
@@ -44,11 +59,7 @@ export default function PostMediaItem({
       }
     }
 
-    if (is_video && !is_playing) {
-      set_is_playing(true);
-    } else if (on_press) {
-      on_press();
-    }
+    on_press?.();
   }
 
   return (
@@ -62,8 +73,14 @@ export default function PostMediaItem({
       onTouchStart={start_press}
       style={[styles.frame, { backgroundColor: background_color, height, width }]}
     >
-      {is_video && is_playing ? (
-        <InlineVideo content_fit={content_fit} uri={media.video_url} />
+      {player ? (
+        <VideoView
+          contentFit={content_fit}
+          nativeControls={false}
+          player={player}
+          pointerEvents="none"
+          style={StyleSheet.absoluteFill}
+        />
       ) : media.url ? (
         <Image
           accessibilityIgnoresInvertColors
@@ -78,28 +95,12 @@ export default function PostMediaItem({
           transition={on_display ? 0 : 160}
         />
       ) : null}
-      {is_video && !is_playing ? (
+      {is_video && !player ? (
         <View pointerEvents="none" style={styles.play_badge}>
           <Icon color="#FFFFFF" name="play" size={56} />
         </View>
       ) : null}
     </Pressable>
-  );
-}
-
-function InlineVideo({ uri, content_fit }) {
-  const player = useVideoPlayer(uri, video_player => {
-    video_player.loop = true;
-    video_player.play();
-  });
-
-  return (
-    <VideoView
-      contentFit={content_fit}
-      nativeControls={false}
-      player={player}
-      style={StyleSheet.absoluteFill}
-    />
   );
 }
 

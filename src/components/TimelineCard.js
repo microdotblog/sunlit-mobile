@@ -22,7 +22,7 @@ function TimelineCard({ post, width, navigation }) {
   function open_conversation(index) {
     const media = post.media[index];
     if (!supports_photo_transition || !media?.url || media.video_url) {
-      navigation.push('Conversation', { id: post.id });
+      navigation.push('Conversation', { id: post.id, index });
       return;
     }
 

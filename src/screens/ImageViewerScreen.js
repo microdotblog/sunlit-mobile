@@ -49,13 +49,24 @@ function ImageViewerScreen({ navigation, route }) {
     if (previous_route?.name === 'Conversation' && previous_route.params?.id === post.id) {
       navigation.goBack();
     } else {
-      navigation.replace('Conversation', { id: post.id });
+      navigation.replace('Conversation', { id: post.id, index: current_index });
     }
   }
 
-  function render_page({ item }) {
+  function render_page({ item, index }) {
     if (item.video_url) {
-      return <PostMediaItem content_fit="contain" height={height} media={item} on_press={toggle_overlay} width={width} />;
+      return (
+        <PostMediaItem
+          content_fit="contain"
+          height={height}
+          index={index}
+          is_current={index === current_index}
+          media={item}
+          on_press={toggle_overlay}
+          post_id={post.id}
+          width={width}
+        />
+      );
     }
 
     return (

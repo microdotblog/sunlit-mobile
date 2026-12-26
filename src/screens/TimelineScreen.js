@@ -7,6 +7,7 @@ import { LoadingFooter, LoadingState, MessageState } from '../components/ListSta
 import ComposeButton from '../components/ComposeButton';
 import TimelineCard from '../components/TimelineCard';
 import { use_post_list } from '../components/usePostList';
+import { use_video_viewability } from '../components/useVideoPlayback';
 import WelcomeView from '../components/WelcomeView';
 import { use_scroll_to_top_title } from '../navigation/headers';
 import { tab_actions_in_header } from '../platform/headers';
@@ -21,6 +22,7 @@ function TimelineScreen({ navigation }) {
   const theme = use_theme();
   const width = use_tab_width();
   const list_ref = React.useRef(null);
+  const on_viewability_change = use_video_viewability(navigation);
   const is_signed_in = Auth.is_signed_in();
   const list = use_post_list(TIMELINE_KEY, { enabled: is_signed_in });
 
@@ -88,6 +90,7 @@ function TimelineScreen({ navigation }) {
         keyExtractor={item => item.id}
         onEndReached={() => Posts.load_more(TIMELINE_KEY)}
         onEndReachedThreshold={1.5}
+        onViewableItemsChanged={on_viewability_change}
         ref={list_ref}
         refreshControl={
           <RefreshControl
