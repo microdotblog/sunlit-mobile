@@ -53,7 +53,68 @@ describe('create_posts_store', () => {
     await store.load('timeline');
 
     expect(api.fetch_timeline).toHaveBeenCalledTimes(1);
-    expect(api.fetch_timeline).toHaveBeenCalledWith({ token: 'token-1' });
+    expect(api.fetch_timeline).toHaveBeenCalledWith({ token: 'token-1', count: 5 });
+    expect(ids(store.get_list('timeline'))).toEqual(['3', '2', '1']);
+  });
+
+  it('shows five posts while the rest of the first timeline page loads once', async () => {
+    const { api, store } = build_store();
+    const pending = Promise.withResolvers();
+    api.fetch_timeline.mockResolvedValueOnce(feed(20, 19, 18, 17, 16)).mockReturnValueOnce(pending.promise);
+
+    await store.load('timeline');
+    const list = store.get_list('timeline');
+    expect(ids(list)).toEqual(['20', '19', '18', '17', '16']);
+    expect(list.is_loading).toBe(false);
+    expect(list.is_loading_more).toBe(true);
+    expect(api.fetch_timeline).toHaveBeenLastCalledWith({ token: 'token-1', before_id: '16', count: 15 });
+    await store.load_more('timeline');
+    expect(api.fetch_timeline).toHaveBeenCalledTimes(2);
+
+    pending.resolve(feed(15, 14, 13));
+    await pending.promise;
+    expect(ids(list)).toEqual(['20', '19', '18', '17', '16', '15', '14', '13']);
+    expect(list.is_loading_more).toBe(false);
+    await store.load_more('timeline');
+    expect(api.fetch_timeline).toHaveBeenLastCalledWith({ token: 'token-1', before_id: '13' });
+  });
+
+  it('keeps a full refresh when the initial timeline prefetch completes late', async () => {
+    const { api, store } = build_store();
+    const pending = Promise.withResolvers();
+    api.fetch_timeline.mockResolvedValueOnce(feed(9, 8, 7, 6, 5)).mockReturnValueOnce(pending.promise);
+
+    await store.load('timeline');
+    await store.refresh('timeline');
+    expect(api.fetch_timeline).toHaveBeenLastCalledWith({ token: 'token-1' });
+    pending.resolve(feed(4));
+    await pending.promise;
+    expect(ids(store.get_list('timeline'))).toEqual(['3', '2', '1']);
+  });
+
+  it('keeps the first five posts and allows retry after a failed prefetch', async () => {
+    const { api, store } = build_store();
+    api.fetch_timeline.mockResolvedValueOnce(feed(9, 8, 7, 6, 5)).mockRejectedValueOnce(new Error('Offline'));
+
+    await store.load('timeline');
+    const list = store.get_list('timeline');
+    expect(list.error_message).toBeNull();
+    expect(list.has_more).toBe(true);
+    await store.load_more('timeline');
+    expect(ids(list)).toEqual(['9', '8', '7', '6', '5', '3', '2', '1']);
+  });
+
+  it('ignores a stale authentication failure from a previous session’s prefetch', async () => {
+    const { api, store, on_auth_error } = build_store();
+    const pending = Promise.withResolvers();
+    api.fetch_timeline.mockResolvedValueOnce(feed(9, 8, 7, 6, 5)).mockReturnValueOnce(pending.promise);
+
+    await store.load('timeline');
+    store.reset();
+    await store.load('timeline');
+    pending.reject(auth_error());
+    await pending.promise.catch(() => {});
+    expect(on_auth_error).not.toHaveBeenCalled();
     expect(ids(store.get_list('timeline'))).toEqual(['3', '2', '1']);
   });
 

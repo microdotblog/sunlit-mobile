@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, mock } from 'bun:test';
 
+import { fetch_timeline } from './MicroBlogPosts';
 import { request_json } from './request';
 
 const original_fetch = globalThis.fetch;
@@ -12,6 +13,23 @@ function respond_with(status, body) {
 
 afterEach(() => {
   globalThis.fetch = original_fetch;
+});
+
+describe('fetch_timeline', () => {
+  it('supports a smaller first page and a cursor while keeping the default page size', async () => {
+    const fetch_mock = mock(async () => new Response('{"items":[]}'));
+    globalThis.fetch = fetch_mock;
+
+    await fetch_timeline({ token: 't', count: 5 });
+    await fetch_timeline({ token: 't', count: 15, before_id: '16' });
+    await fetch_timeline({ token: 't' });
+
+    expect(fetch_mock.mock.calls.map(([url]) => url)).toEqual([
+      'https://micro.blog/posts/media?count=5&filter=photos%2Cvideos',
+      'https://micro.blog/posts/media?count=15&filter=photos%2Cvideos&before_id=16',
+      'https://micro.blog/posts/media?count=20&filter=photos%2Cvideos',
+    ]);
+  });
 });
 
 describe('request_json', () => {

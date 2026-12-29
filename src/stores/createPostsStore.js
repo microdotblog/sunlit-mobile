@@ -1,9 +1,11 @@
 import { applySnapshot, flow, isAlive, types } from 'mobx-state-tree';
 
+import { TIMELINE_PAGE_SIZE } from '../api/MicroBlogPosts';
 import { is_auth_error } from '../api/request';
 import Post, { normalize_posts } from './models/Post';
 
 const PROFILE_PAGE_SIZE = 25;
+const INITIAL_TIMELINE_SIZE = 5;
 
 const PostList = types
   .model('PostList', {
@@ -122,10 +124,16 @@ export function create_posts_store({ api, get_token, get_username = () => null, 
       refresh: flow(function* (key) {
         const list = self.ensure_list(key);
         const source = resolve_list_source(api, key);
+        const initial_timeline = key === 'timeline' && list.items.length === 0;
         const request_token = list.begin_request(true);
+        let prefetch = false;
 
         try {
-          const payload = yield source.fetch({ token: get_token() });
+          const params = { token: get_token() };
+          if (initial_timeline) {
+            params.count = INITIAL_TIMELINE_SIZE;
+          }
+          const payload = yield source.fetch(params);
 
           if (!isAlive(list) || list.request_token !== request_token) {
             return;
@@ -133,6 +141,7 @@ export function create_posts_store({ api, get_token, get_username = () => null, 
 
           const snapshots = order_snapshots(normalize_posts(payload?.items, self.posts), source);
           list.replace_items(self.upsert_posts(snapshots), source.paginates && snapshots.length >= (source.count || 1));
+          prefetch = initial_timeline && snapshots.length === INITIAL_TIMELINE_SIZE;
         } catch (error) {
           if (isAlive(list) && list.request_token === request_token) {
             list.set_error(resolve_error_message(error, source));
@@ -144,9 +153,13 @@ export function create_posts_store({ api, get_token, get_username = () => null, 
             list.finish_request();
           }
         }
+
+        if (prefetch) {
+          self.load_more(key, TIMELINE_PAGE_SIZE - INITIAL_TIMELINE_SIZE);
+        }
       }),
 
-      load_more: flow(function* (key) {
+      load_more: flow(function* (key, count = null) {
         const list = self.ensure_list(key);
         const source = resolve_list_source(api, key, list.items.length);
         const before_id = list.last_id();
@@ -158,7 +171,11 @@ export function create_posts_store({ api, get_token, get_username = () => null, 
         const request_token = list.begin_request(false);
 
         try {
-          const payload = yield source.fetch({ token: get_token(), before_id });
+          const params = { token: get_token(), before_id };
+          if (count) {
+            params.count = count;
+          }
+          const payload = yield source.fetch(params);
 
           if (!isAlive(list) || list.request_token !== request_token) {
             return;
@@ -176,7 +193,10 @@ export function create_posts_store({ api, get_token, get_username = () => null, 
             list.append_items(self.upsert_posts(snapshots), snapshots.length > 0);
           }
         } catch (error) {
-          if (source.count && isAlive(list) && list.request_token === request_token) {
+          if (!isAlive(list) || list.request_token !== request_token) {
+            return;
+          }
+          if (source.count) {
             list.set_more_error('Could not load more photos.');
           }
           yield handle_error(error);

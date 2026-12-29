@@ -8,7 +8,7 @@ The Android port of [Sunlit](../sunlit), built with Expo and React Native. It is
 - [x] Sign in with IndieAuth (`client_id=https://sunlit.io/`, `sunlit://auth/callback`), with a pasted-token fallback
 - [x] Theme: the Sunlit palette (accent #0099FF / #7ECBFF), light and dark
 - [x] Bottom navigation: Timeline, Mentions, Discover. Places joins in M3.
-- [x] Timeline: `/posts/media?filter=photos,videos&count=20&before_id=`, photo carousel cards with an identity bubble and BlurHash placeholders
+- [x] Timeline: `/posts/media?filter=photos,videos` loads 5 posts first, then 15 in the background using `before_id`. Refreshes and subsequent pages request 20. Photo carousel cards include an identity bubble and BlurHash placeholders.
 - [x] Discover: `/posts/discover/photos`, grid/list toggle, user search (`/users/search?q=`)
 - [x] Mentions: `/posts/mentions`
 - [x] Profile: `/posts/{username}`, header, follow/unfollow, photo grid, following list

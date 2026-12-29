@@ -3,11 +3,11 @@ import { request_json } from './request';
 export const TIMELINE_PAGE_SIZE = 20;
 export const DISCOVER_PAGE_SIZE = 10;
 
-export function fetch_timeline({ token, before_id = null }) {
+export function fetch_timeline({ token, before_id = null, count = TIMELINE_PAGE_SIZE }) {
   return request_json('/posts/media', {
     token,
     query: {
-      count: TIMELINE_PAGE_SIZE,
+      count,
       filter: 'photos,videos',
       before_id,
     },
