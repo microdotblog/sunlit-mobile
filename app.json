@@ -2,7 +2,7 @@
   "expo": {
     "name": "Sunlit",
     "slug": "sunlit",
-    "version": "1.0",
+    "version": "1.0.2",
     "icon": "./assets/images/app-icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "sunlit",
@@ -87,7 +87,7 @@
     ],
     "android": {
       "package": "blog.micro.sunlit",
-      "versionCode": 5,
+      "versionCode": 6,
       "googleServicesFile": "./google-services.json",
       "allowBackup": false,
       "adaptiveIcon": {
@@ -100,8 +100,8 @@
     },
     "ios": {
       "bundleIdentifier": "blog.micro.sunlit",
-      "version": "4.1",
-      "buildNumber": "554",
+      "version": "4.1.1",
+      "buildNumber": "555",
       "config": {
         "usesNonExemptEncryption": false
       },
