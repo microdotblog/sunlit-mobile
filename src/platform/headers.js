@@ -31,13 +31,7 @@ export function editor_header_options({ on_cancel, label, on_confirm, disabled =
     return fallback;
   }
 
-  return {
-    unstable_headerLeftItems: ({ tintColor }) => [{
-      type: 'button',
-      label: 'Cancel',
-      tintColor,
-      onPress: on_cancel,
-    }],
+  const options = {
     unstable_headerRightItems: () => [{
       type: 'button',
       label,
@@ -47,6 +41,17 @@ export function editor_header_options({ on_cancel, label, on_confirm, disabled =
       onPress: on_confirm,
     }],
   };
+
+  if (on_cancel) {
+    options.unstable_headerLeftItems = ({ tintColor }) => [{
+      type: 'button',
+      label: 'Cancel',
+      tintColor,
+      onPress: on_cancel,
+    }];
+  }
+
+  return options;
 }
 
 export function back_button_options({ navigation }) {

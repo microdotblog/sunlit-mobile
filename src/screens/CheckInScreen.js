@@ -8,6 +8,7 @@ import { useHeaderHeight } from '@react-navigation/elements';
 
 import { LoadingState, MessageState } from '../components/ListStates';
 import MapThumbnail from '../components/MapThumbnail';
+import { editor_header_options } from '../platform/headers';
 import Icon from '../platform/Icon';
 import { MapAttribution, SHOW_SEARCH_MAPS } from '../platform/PlaceMap';
 import AppStore from '../stores/App';
@@ -30,7 +31,7 @@ function CheckInScreen({ navigation }) {
   const [did_check_in, set_did_check_in] = React.useState(false);
   const places = PlaceSearch.visible_places();
   const visible_selection = places.find(place => place.id === selected_place?.id) || null;
-  const can_check_in = Boolean(visible_selection) && !PlaceSearch.is_searching;
+  const can_check_in = Boolean(visible_selection) && !PlaceSearch.is_searching && !Places.is_posting;
 
   usePreventRemove(Places.is_posting, () => {});
 
@@ -72,9 +73,10 @@ function CheckInScreen({ navigation }) {
   }, [PlaceSearch.query, PlaceSearch.origin, PlaceSearch.status]);
 
   React.useLayoutEffect(() => {
-    navigation.setOptions({
-      headerRight: () => <CheckInButton is_enabled={can_check_in} on_press={post} />,
-    });
+    navigation.setOptions(editor_header_options(
+      { label: 'Check in', on_confirm: post, disabled: !can_check_in, accent: theme.colors.accent },
+      { headerRight: () => <CheckInButton is_enabled={can_check_in} on_press={post} /> },
+    ));
   });
 
   async function post() {
@@ -223,23 +225,22 @@ function PlaceRow({ place, is_selected, on_press }) {
   );
 }
 
-const CheckInButton = observer(function CheckInButton({ is_enabled, on_press }) {
+function CheckInButton({ is_enabled, on_press }) {
   const theme = use_theme();
-  const can_press = is_enabled && !Places.is_posting;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: !can_press }}
+      accessibilityState={{ disabled: !is_enabled }}
       android_ripple={{ color: 'rgba(255, 255, 255, 0.25)' }}
-      disabled={!can_press}
+      disabled={!is_enabled}
       onPress={on_press}
-      style={[styles.post_button, { backgroundColor: theme.colors.accent, opacity: can_press ? 1 : 0.4 }]}
+      style={[styles.post_button, { backgroundColor: theme.colors.accent, opacity: is_enabled ? 1 : 0.4 }]}
     >
       <Text style={[styles.post_label, { color: theme.colors.on_accent }]}>Check in</Text>
     </Pressable>
   );
-});
+}
 
 const styles = StyleSheet.create({
   screen: {
